@@ -1,5 +1,8 @@
 # Narrative Kineograph (FlipBook-AI Studio)
 
+[![DOI](https://zenodo.org10.5281/zenodo.25454106.svg)](https://doi.org10.5281/zenodo.25454106) [![ORCID](https://shields.io0009-0003-6311-9420-a6ce39.svg)](https://orcid.org0009-0003-6311-9420)
+
+
 **Open-source low-cost frame-by-frame storytelling and digital kineograph engine built on Godot 4.7.**  
 **Автор метода и концепции:** Андрей Нарратив (Andrey Narrativ) • **Лицензия:** MIT
 
