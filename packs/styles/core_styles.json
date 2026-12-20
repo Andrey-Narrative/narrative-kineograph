@@ -1,0 +1,32 @@
+{
+  "pack_name": "Core Classical Animation Styles",
+  "author": "Andrey Narrativ",
+  "version": "0.1.0",
+  "styles": [
+    {
+      "id": "ink_bleed",
+      "title": "Небрежная тушь + цвет за контуром (Книжный флипбук)",
+      "prompt_suffix": "loose black ink sketch with rough watercolor and pastel color fills bleeding outside the outlines, dynamic hand-drawn flipbook style, textured paper"
+    },
+    {
+      "id": "charcoal",
+      "title": "Уголь и белый мел на серой бумаге (У. Кентридж)",
+      "prompt_suffix": "charcoal and white chalk drawing on rough grey toned paper, visible smudged strokes, raw expressive animation frame"
+    },
+    {
+      "id": "pencil",
+      "title": "Простой графитный карандаш (Черновой набросок)",
+      "prompt_suffix": "rough graphite pencil sketch animation on textured cream paper, visible construction lines and cross-hatching"
+    },
+    {
+      "id": "clay",
+      "title": "Пластилин / Грубая лепка (Stop-Motion)",
+      "prompt_suffix": "handcrafted claymation stop-motion frame, textured plasticine with visible fingerprint marks, warm studio side lighting"
+    },
+    {
+      "id": "linocut",
+      "title": "Линогравюра (Высокий контраст)",
+      "prompt_suffix": "high-contrast black and white linocut print animation frame, bold carved woodcut lines, stark dramatic shadows"
+    }
+  ]
+}

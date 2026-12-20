@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software or the Digital Kineograph method, please cite it as below."
+title: "Narrative Kineograph (FlipBook-AI Studio)"
+version: 0.3.0
+date-released: 2026-12-20
+authors:
+  - family-names: "Narrativ"
+    given-names: "Andrey"
+    orcid: "https://orcid.org"
+repository-code: "https://github.com"
+license: MIT

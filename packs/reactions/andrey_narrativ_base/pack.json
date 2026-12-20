@@ -1,0 +1,13 @@
+{
+  "pack_id": "andrey_narrativ_base",
+  "pack_name": "Базовые перебивки и реакции (Andrey Narrativ)",
+  "author": "Andrey Narrativ",
+  "license": "MIT",
+  "reactions": [
+    { "id": "none", "title": "Без наложения (чистый кадр)", "type": "none" },
+    { "id": "rain", "title": "Косой дождь (штрихи)", "type": "procedural_rain" },
+    { "id": "snow", "title": "Снег / пыль киноплёнки", "type": "procedural_snow" },
+    { "id": "question", "title": "Акцентный знак: ?", "type": "procedural_sign", "symbol": "?" },
+    { "id": "exclaim", "title": "Акцентный знак: !?", "type": "procedural_sign", "symbol": "!?" }
+  ]
+}
