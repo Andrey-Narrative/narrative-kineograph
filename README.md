@@ -1,6 +1,6 @@
 # Narrative Kineograph (FlipBook-AI Studio)
 
-[![DOI](https://zenodo.org10.5281/zenodo.25454106.svg)](https://doi.org10.5281/zenodo.25454106) [![ORCID](https://shields.io0009-0003-6311-9420-a6ce39.svg)](https://orcid.org0009-0003-6311-9420)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25454106.svg)](https://doi.org/10.5281/zenodo.25454106) [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--6311--9420-a6ce39.svg)](https://orcid.org/0009-0003-6311-9420)
 
 
 **Open-source low-cost frame-by-frame storytelling and digital kineograph engine built on Godot 4.7.**  
@@ -35,7 +35,7 @@
 1. Установите **Godot Engine 4.7+** (Standard).
 2. Клонируйте репозиторий:
    ```bash
-   git clone https://github.com
+   git clone https://githttps://hub.com
    ```
 3. Запустите проект из терминала или откройте `project.godot` в редакторе Godot:
    ```bash
