@@ -19,6 +19,19 @@
 
 ---
 
+
+## Авторское заявление / Author's Statement
+
+**Narrative Kineograph** создаётся как бесплатный открытый инструмент для независимых авторов. Его цель — снизить финансовый и технический порог входа в создание визуальных историй. Авторы вправе свободно использовать инструмент для личных, творческих и коммерческих проектов, в том числе монетизировать созданные произведения. Сам проект распространяется бесплатно под лицензией MIT.
+
+*Narrative Kineograph is created as a free, open-source tool for independent creators to lower the financial and technical barriers to visual storytelling. Creators are free to use the tool for personal, artistic, and commercial projects, including monetizing their resulting works. The software itself is distributed free of charge under the MIT License.*
+
+## Возможности монтажа (MVP 0.4) / Sequencing Features
+
+- **Таймлайн кадров:** отключение бракованных ячеек ИИ-сетки (ПКМ), изменение порядка (`<` / `>`) и длительность удержания кадра (`1x`–`4x`) для пауз под голос диктора.
+- **Режимы цикла:** стандартный `Loop`, маятник `Ping-Pong` (туда-обратно) и реверс `Reverse`.
+- **Калька (`Onion Skin`) и ручная доводка:** полупрозрачное наложение предыдущего кадра и точный сдвиг (`Off X / Off Y`) поверх автоматического `Auto-Center`.
+
 ## Архитектура расширений для сообщества / Community Packs
 
 Проект открыт для вклада художников, аниматоров и разработчиков через Pull Request:
@@ -35,7 +48,7 @@
 1. Установите **Godot Engine 4.7+** (Standard).
 2. Клонируйте репозиторий:
    ```bash
-   git clone https://githttps://hub.com
+   git clone https://github.com
    ```
 3. Запустите проект из терминала или откройте `project.godot` в редакторе Godot:
    ```bash
