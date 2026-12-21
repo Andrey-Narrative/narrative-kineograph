@@ -22,6 +22,7 @@ var load_btn_ref: Button
 var slice_btn_ref: Button
 var play_btn_ref: Button
 var export_btn_ref: Button
+var video_btn_ref: Button
 var copy_btn_ref: Button
 var audio_btn_ref: Button
 var left_hdr_lbl: Label
@@ -30,60 +31,63 @@ var timeline_hdr_lbl: Label
 
 var I18N := {
 	"ru": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.4) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.5) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
 		"scene_def": "человек в пальто идёт против ветра, выразительное движение",
-		"copy": "📋 Копировать промпт",
-		"load": "📂 Загрузить сетку",
+		"copy": "📋 Промпт",
+		"load": "📂 Сетка",
 		"align": "Автоцентр",
-		"onion": "Калька (Onion)",
-		"slice": "✂️ Перерезать",
-		"play": "⏯ Пауза / Пуск",
-		"export": "💾 Экспорт PNG",
+		"onion": "Калька [O]",
+		"slice": "✂️ Нарезать",
+		"play": "⏯ Пуск [Space]",
+		"export": "💾 PNG",
+		"video": "🎬 MP4 / GIF",
 		"cut_ph": "Текст перебивки / афоризм (для склейки сеток)...",
 		"cut_chk": "Стоп-перебивка",
-		"audio": "🎙️ Звук чтеца (OGG/WAV)",
+		"audio": "🎙️ Звук (OGG/WAV)",
 		"left_hdr": "ИСХОДНЫЙ ЛИСТ СЕТКИ (РАЗМЕТКА КАДРОВ)",
 		"right_hdr": "ЖИВОЙ КИНЕОГРАФ (ПРЕДПРОСМОТР АНИМАЦИИ)",
-		"tl_hdr": "МОНТАЖ КАДРОВ (ЛКМ: выбрать • ПКМ: вкл/выкл • </>: порядок • 1x-4x: пауза):",
-		"status_ready": "Статус: Готово. Загрузите сетку ИИ или настройте кадры на таймлайне ниже.",
+		"tl_hdr": "МОНТАЖ: ЛКМ выбор • ПКМ/[X] вкл/выкл • </> порядок • [H] пауза 1x-4x • [←/→] кадр • [Shift+Стрелки] сдвиг",
+		"status_ready": "Статус: Готово (MVP 0.5). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
 		"status_copied": "Статус: Промпт скопирован в буфер обмена!"
 	},
 	"en": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.4) • Digital Kineograph — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.5) • Digital Kineograph — Andrey Narrativ",
 		"scene_def": "a man in a coat walking against the wind, expressive motion",
-		"copy": "📋 Copy Prompt",
-		"load": "📂 Load Sprite Sheet",
+		"copy": "📋 Prompt",
+		"load": "📂 Load Sheet",
 		"align": "Auto-Center",
-		"onion": "Onion Skin",
-		"slice": "✂️ Re-Slice",
-		"play": "⏯ Pause / Play",
-		"export": "💾 Export PNG Frames",
+		"onion": "Onion [O]",
+		"slice": "✂️ Slice",
+		"play": "⏯ Play [Space]",
+		"export": "💾 PNG",
+		"video": "🎬 MP4 / GIF",
 		"cut_ph": "Intertitle / aphorism text (for bridging grids)...",
 		"cut_chk": "Stop-Intertitle",
-		"audio": "🎙️ Voiceover (OGG/WAV)",
+		"audio": "🎙️ Audio (OGG/WAV)",
 		"left_hdr": "SOURCE SPRITE SHEET (FRAME GRID)",
 		"right_hdr": "LIVE KINEOGRAPH (ANIMATION PREVIEW)",
-		"tl_hdr": "FRAME SEQUENCER (LMB: select • RMB: toggle • </>: reorder • 1x-4x: hold):",
-		"status_ready": "Status: Ready. Load an AI sheet or edit sequence below.",
+		"tl_hdr": "SEQUENCER: LMB select • RMB/[X] toggle • </> order • [H] hold 1x-4x • [←/→] step • [Shift+Arrows] nudge",
+		"status_ready": "Status: Ready (MVP 0.5). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
 		"status_copied": "Status: Prompt copied to clipboard!"
 	},
 	"es": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.4) • Cineógrafo Digital — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.5) • Cineógrafo Digital — Andrey Narrativ",
 		"scene_def": "un hombre con abrigo caminando contra el viento, movimiento expresivo",
-		"copy": "📋 Copiar Prompt",
-		"load": "📂 Cargar Cuadrícula",
+		"copy": "📋 Prompt",
+		"load": "📂 Cargar",
 		"align": "Auto-Centrar",
-		"onion": "Papel Cebolla",
-		"slice": "✂️ Recortar",
-		"play": "⏯ Pausa / Play",
-		"export": "💾 Exportar PNG",
+		"onion": "Cebolla [O]",
+		"slice": "✂️ Cortar",
+		"play": "⏯ Play [Space]",
+		"export": "💾 PNG",
+		"video": "🎬 MP4 / GIF",
 		"cut_ph": "Texto de intertítulo / aforismo (para unir escenas)...",
 		"cut_chk": "Modo Intertítulo",
-		"audio": "🎙️ Voz Narrador (OGG/WAV)",
+		"audio": "🎙️ Voz (OGG/WAV)",
 		"left_hdr": "HOJA ORIGINAL (CUADRÍCULA DE FOTOGRAMAS)",
 		"right_hdr": "CINEÓGRAFO EN VIVO (VISTA PREVIA)",
-		"tl_hdr": "SECUENCIADOR (Clic Izq: elegir • Der: activar • </>: orden • 1x-4x: pausa):",
-		"status_ready": "Estado: Listo. Cargue una cuadrícula IA o edite la secuencia.",
+		"tl_hdr": "SECUENCIADOR: Clic elegir • Der/[X] activar • </> orden • [H] pausa • [←/→] paso • [Shift+Flechas] mover",
+		"status_ready": "Estado: Listo (MVP 0.5). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
 		"status_copied": "Estado: ¡Prompt copiado al portapapeles!"
 	}
 }
@@ -91,6 +95,7 @@ var I18N := {
 var scene_input: LineEdit
 var style_option: OptionButton
 var grid_option: OptionButton
+var ratio_option: OptionButton
 var prompt_box: TextEdit
 var cols_spin: SpinBox
 var rows_spin: SpinBox
@@ -161,7 +166,7 @@ func _build_ui() -> void:
 	add_child(margin)
 
 	var root_vbox := VBoxContainer.new()
-	root_vbox.add_theme_constant_override("separation", 8)
+	root_vbox.add_theme_constant_override("separation", 7)
 	margin.add_child(root_vbox)
 
 	var top_bar := HBoxContainer.new()
@@ -169,41 +174,60 @@ func _build_ui() -> void:
 
 	title_lbl = Label.new()
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_lbl.add_theme_font_size_override("font_size", 16)
+	title_lbl.add_theme_font_size_override("font_size", 15)
 	title_lbl.add_theme_color_override("font_color", Color(0.94, 0.89, 0.76))
 	top_bar.add_child(title_lbl)
 
-	lang_btn = _make_btn("🌐 RU", Color(0.26, 0.30, 0.36), 110)
+	lang_btn = _make_btn("🌐 RU", Color(0.26, 0.30, 0.36), 95)
 	lang_btn.pressed.connect(_cycle_language)
 	top_bar.add_child(lang_btn)
 
 	var card1 := _make_card(root_vbox)
 	var p_hbox := HBoxContainer.new()
-	p_hbox.add_theme_constant_override("separation", 8)
+	p_hbox.add_theme_constant_override("separation", 6)
 	card1.add_child(p_hbox)
 
 	scene_input = LineEdit.new()
 	scene_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scene_input.custom_minimum_size = Vector2(320, 32)
+	scene_input.custom_minimum_size = Vector2(260, 32)
 	scene_input.text_changed.connect(func(_t): _update_prompt())
 	p_hbox.add_child(scene_input)
 
 	style_option = OptionButton.new()
-	style_option.custom_minimum_size = Vector2(250, 32)
+	style_option.custom_minimum_size = Vector2(220, 32)
 	for s in styles_list:
 		style_option.add_item(s.get("title", "Style"))
 	style_option.item_selected.connect(func(_i): _update_prompt())
 	p_hbox.add_child(style_option)
 
 	grid_option = OptionButton.new()
-	grid_option.custom_minimum_size = Vector2(130, 32)
+	grid_option.custom_minimum_size = Vector2(105, 32)
 	grid_option.add_item("3x3 (9)")
 	grid_option.add_item("4x3 (12)")
 	grid_option.add_item("4x4 (16)")
-	grid_option.item_selected.connect(func(_i): _update_prompt())
+	grid_option.item_selected.connect(func(i):
+		if i == 0: cols_spin.set_value_no_signal(3); rows_spin.set_value_no_signal(3)
+		elif i == 1: cols_spin.set_value_no_signal(4); rows_spin.set_value_no_signal(3)
+		elif i == 2: cols_spin.set_value_no_signal(4); rows_spin.set_value_no_signal(4)
+		_update_prompt()
+		if loaded_image == null or loaded_image.get_width() <= 1000: _generate_demo_sheet()
+		else: _slice_sheet()
+	)
 	p_hbox.add_child(grid_option)
 
-	copy_btn_ref = _make_btn("📋 Копировать", Color(0.18, 0.42, 0.72), 165)
+	ratio_option = OptionButton.new()
+	ratio_option.custom_minimum_size = Vector2(130, 32)
+	ratio_option.add_item("1:1 Квадрат")
+	ratio_option.add_item("9:16 Shorts")
+	ratio_option.add_item("16:9 Видео")
+	ratio_option.add_item("3:4 Портрет")
+	ratio_option.item_selected.connect(func(_i):
+		_update_prompt()
+		_generate_demo_sheet()
+	)
+	p_hbox.add_child(ratio_option)
+
+	copy_btn_ref = _make_btn("📋 Промпт", Color(0.18, 0.42, 0.72), 120)
 	copy_btn_ref.pressed.connect(func():
 		DisplayServer.clipboard_set(prompt_box.text)
 		status_label.text = I18N[current_lang]["status_copied"]
@@ -211,28 +235,28 @@ func _build_ui() -> void:
 	p_hbox.add_child(copy_btn_ref)
 
 	prompt_box = TextEdit.new()
-	prompt_box.custom_minimum_size = Vector2(0, 48)
+	prompt_box.custom_minimum_size = Vector2(0, 44)
 	prompt_box.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	card1.add_child(prompt_box)
 
 	var card2 := _make_card(root_vbox)
 	var c_flow := HFlowContainer.new()
-	c_flow.add_theme_constant_override("h_separation", 8)
-	c_flow.add_theme_constant_override("v_separation", 6)
+	c_flow.add_theme_constant_override("h_separation", 7)
+	c_flow.add_theme_constant_override("v_separation", 5)
 	card2.add_child(c_flow)
 
-	load_btn_ref = _make_btn("📂 Загрузить сетку", Color(0.22, 0.48, 0.78), 155)
+	load_btn_ref = _make_btn("📂 Сетка", Color(0.22, 0.48, 0.78), 115)
 	load_btn_ref.pressed.connect(func(): file_dialog.popup_centered(Vector2i(800, 520)))
 	c_flow.add_child(load_btn_ref)
 
 	cols_spin = _make_spin(c_flow, "Cols:", 3, 1, 10, 1, true)
 	rows_spin = _make_spin(c_flow, "Rows:", 3, 1, 10, 1, true)
-	crop_spin = _make_spin(c_flow, "Crop %:", 3, 0, 25, 1, true)
-	fps_spin = _make_spin(c_flow, "FPS:", 10, 1, 30, 1, false)
+	crop_spin = _make_spin(c_flow, "Crop%:", 3, 0, 25, 1, true)
+	fps_spin = _make_spin(c_flow, "FPS:", 10, 1, 60, 1, false)
 	jitter_spin = _make_spin(c_flow, "Jitter:", 1, 0, 12, 1, false)
 
 	loop_mode_option = OptionButton.new()
-	loop_mode_option.custom_minimum_size = Vector2(125, 32)
+	loop_mode_option.custom_minimum_size = Vector2(118, 32)
 	loop_mode_option.add_item("🔁 Loop")
 	loop_mode_option.add_item("↔️ Ping-Pong")
 	loop_mode_option.add_item("◀️ Reverse")
@@ -241,36 +265,36 @@ func _build_ui() -> void:
 
 	align_check = CheckBox.new()
 	align_check.button_pressed = true
-	align_check.custom_minimum_size = Vector2(105, 32)
+	align_check.custom_minimum_size = Vector2(100, 32)
 	align_check.toggled.connect(func(_b): _slice_sheet())
 	c_flow.add_child(align_check)
 
 	onion_check = CheckBox.new()
 	onion_check.button_pressed = false
-	onion_check.custom_minimum_size = Vector2(125, 32)
+	onion_check.custom_minimum_size = Vector2(105, 32)
 	onion_check.toggled.connect(func(_b): _refresh_preview_display())
 	c_flow.add_child(onion_check)
 
-	offset_x_spin = _make_spin(c_flow, "Off X:", 0, -150, 150, 2, false)
+	offset_x_spin = _make_spin(c_flow, "X:", 0, -250, 250, 2, false)
 	offset_x_spin.value_changed.connect(_on_manual_offset_changed)
-	offset_y_spin = _make_spin(c_flow, "Off Y:", 0, -150, 150, 2, false)
+	offset_y_spin = _make_spin(c_flow, "Y:", 0, -250, 250, 2, false)
 	offset_y_spin.value_changed.connect(_on_manual_offset_changed)
 
-	slice_btn_ref = _make_btn("✂️ Перерезать", Color(0.32, 0.34, 0.38), 125)
+	slice_btn_ref = _make_btn("✂️ Нарезать", Color(0.32, 0.34, 0.38), 115)
 	slice_btn_ref.pressed.connect(_slice_sheet)
 	c_flow.add_child(slice_btn_ref)
 
-	play_btn_ref = _make_btn("⏯ Пауза / Пуск", Color(0.55, 0.40, 0.16), 140)
-	play_btn_ref.pressed.connect(func():
-		is_playing = not is_playing
-		if audio_player.stream:
-			audio_player.stream_paused = not is_playing
-	)
+	play_btn_ref = _make_btn("⏯ Пуск", Color(0.55, 0.40, 0.16), 130)
+	play_btn_ref.pressed.connect(_toggle_playback)
 	c_flow.add_child(play_btn_ref)
 
-	export_btn_ref = _make_btn("💾 Экспорт PNG", Color(0.18, 0.54, 0.34), 155)
+	export_btn_ref = _make_btn("💾 PNG", Color(0.18, 0.54, 0.34), 85)
 	export_btn_ref.pressed.connect(_export_frames)
 	c_flow.add_child(export_btn_ref)
+
+	video_btn_ref = _make_btn("🎬 MP4 / GIF", Color(0.62, 0.24, 0.36), 120)
+	video_btn_ref.pressed.connect(_export_video_and_gif)
+	c_flow.add_child(video_btn_ref)
 
 	var card3 := _make_card(root_vbox)
 	var r_hbox := HBoxContainer.new()
@@ -278,21 +302,21 @@ func _build_ui() -> void:
 	card3.add_child(r_hbox)
 
 	reaction_option = OptionButton.new()
-	reaction_option.custom_minimum_size = Vector2(220, 32)
+	reaction_option.custom_minimum_size = Vector2(210, 32)
 	for r in reactions_list:
 		reaction_option.add_item(r.get("title", "Reaction"))
 	r_hbox.add_child(reaction_option)
 
 	cutaway_input = LineEdit.new()
 	cutaway_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cutaway_input.custom_minimum_size = Vector2(320, 32)
+	cutaway_input.custom_minimum_size = Vector2(300, 32)
 	r_hbox.add_child(cutaway_input)
 
 	cutaway_mode_check = CheckBox.new()
 	cutaway_mode_check.custom_minimum_size = Vector2(145, 32)
 	r_hbox.add_child(cutaway_mode_check)
 
-	audio_btn_ref = _make_btn("🎙️ Звук чтеца (OGG/WAV)", Color(0.42, 0.28, 0.58), 205)
+	audio_btn_ref = _make_btn("🎙️ Звук (OGG/WAV)", Color(0.42, 0.28, 0.58), 185)
 	audio_btn_ref.pressed.connect(func(): audio_dialog.popup_centered(Vector2i(800, 520)))
 	r_hbox.add_child(audio_btn_ref)
 
@@ -337,12 +361,12 @@ func _build_ui() -> void:
 
 	var card_tl := _make_card(root_vbox)
 	timeline_hdr_lbl = Label.new()
-	timeline_hdr_lbl.add_theme_font_size_override("font_size", 12)
+	timeline_hdr_lbl.add_theme_font_size_override("font_size", 11)
 	timeline_hdr_lbl.add_theme_color_override("font_color", Color(0.85, 0.82, 0.72))
 	card_tl.add_child(timeline_hdr_lbl)
 
 	var tl_scroll := ScrollContainer.new()
-	tl_scroll.custom_minimum_size = Vector2(0, 108)
+	tl_scroll.custom_minimum_size = Vector2(0, 104)
 	tl_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card_tl.add_child(tl_scroll)
 
@@ -373,13 +397,57 @@ func _build_ui() -> void:
 
 	_apply_language()
 
+func _toggle_playback() -> void:
+	is_playing = not is_playing
+	if audio_player.stream:
+		audio_player.stream_paused = not is_playing
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner is LineEdit or focus_owner is TextEdit:
+		return
+	if sequence.is_empty():
+		return
+
+	var k: Key = event.keycode
+	if k == KEY_SPACE:
+		_toggle_playback()
+		get_viewport().set_input_as_handled()
+	elif k == KEY_O:
+		onion_check.button_pressed = not onion_check.button_pressed
+		get_viewport().set_input_as_handled()
+	elif k == KEY_X or k == KEY_DELETE or k == KEY_BACKSPACE:
+		var idx := clampi(selected_seq_pos, 0, sequence.size() - 1)
+		sequence[idx]["enabled"] = not sequence[idx]["enabled"]
+		_rebuild_timeline()
+		_refresh_preview_display()
+		get_viewport().set_input_as_handled()
+	elif k == KEY_H:
+		var idx := clampi(selected_seq_pos, 0, sequence.size() - 1)
+		sequence[idx]["hold"] = (sequence[idx]["hold"] % 4) + 1
+		_rebuild_timeline()
+		get_viewport().set_input_as_handled()
+	elif event.shift_pressed and (k == KEY_LEFT or k == KEY_RIGHT or k == KEY_UP or k == KEY_DOWN):
+		var step_px := 2.0
+		if k == KEY_LEFT: offset_x_spin.value -= step_px
+		elif k == KEY_RIGHT: offset_x_spin.value += step_px
+		elif k == KEY_UP: offset_y_spin.value -= step_px
+		elif k == KEY_DOWN: offset_y_spin.value += step_px
+		get_viewport().set_input_as_handled()
+	elif k == KEY_LEFT or k == KEY_RIGHT:
+		is_playing = false
+		var dir := 1 if k == KEY_RIGHT else -1
+		selected_seq_pos = (selected_seq_pos + dir + sequence.size()) % sequence.size()
+		current_seq_pos = selected_seq_pos
+		_sync_offset_spins()
+		_rebuild_timeline()
+		_refresh_preview_display()
+		get_viewport().set_input_as_handled()
+
 func _cycle_language() -> void:
-	if current_lang == "ru":
-		current_lang = "en"
-	elif current_lang == "en":
-		current_lang = "es"
-	else:
-		current_lang = "ru"
+	current_lang = "en" if current_lang == "ru" else ("es" if current_lang == "en" else "ru")
 	_apply_language()
 
 func _apply_language() -> void:
@@ -395,6 +463,7 @@ func _apply_language() -> void:
 	slice_btn_ref.text = d["slice"]
 	play_btn_ref.text = d["play"]
 	export_btn_ref.text = d["export"]
+	video_btn_ref.text = d["video"]
 	cutaway_input.placeholder_text = d["cut_ph"]
 	cutaway_mode_check.text = d["cut_chk"]
 	audio_btn_ref.text = d["audio"]
@@ -463,7 +532,7 @@ func _make_spin(parent: Control, lbl_text: String, val: float, min_v: float, max
 	sb.max_value = max_v
 	sb.step = step_v
 	sb.value = val
-	sb.custom_minimum_size = Vector2(62, 30)
+	sb.custom_minimum_size = Vector2(60, 30)
 	if reslice:
 		sb.value_changed.connect(func(_v): _slice_sheet())
 	parent.add_child(sb)
@@ -473,29 +542,41 @@ func _update_prompt() -> void:
 	var idx := style_option.selected
 	var suffix: String = styles_list[idx].get("prompt_suffix", "") if (idx >= 0 and idx < styles_list.size()) else ""
 	var g_txt := "3x3 grid of 9 frames"
-	if grid_option.selected == 1:
-		g_txt = "4x3 grid of 12 frames"
-	elif grid_option.selected == 2:
-		g_txt = "4x4 grid of 16 frames"
-	prompt_box.text = "Sequential animation storyboard sprite sheet, %s showing continuous motion left-to-right: %s. %s. Consistent character across all panels, no text, clean thin borders." % [g_txt, scene_input.text.strip_edges(), suffix]
+	if grid_option.selected == 1: g_txt = "4x3 grid of 12 frames"
+	elif grid_option.selected == 2: g_txt = "4x4 grid of 16 frames"
+	var r_txt := "square 1:1 panels (--ar 1:1)"
+	if ratio_option.selected == 1: r_txt = "vertical 9:16 portrait panels for mobile shorts (--ar 9:16)"
+	elif ratio_option.selected == 2: r_txt = "widescreen 16:9 cinematic panels (--ar 16:9)"
+	elif ratio_option.selected == 3: r_txt = "vertical 3:4 book-page panels (--ar 3:4)"
+	prompt_box.text = "Sequential animation storyboard sprite sheet, %s with %s, showing continuous motion left-to-right: %s. %s. Consistent character across all panels, no text, clean thin borders." % [g_txt, r_txt, scene_input.text.strip_edges(), suffix]
 
 func _generate_demo_sheet() -> void:
-	var img := Image.create(600, 600, false, Image.FORMAT_RGBA8)
+	var c_cnt := int(cols_spin.value)
+	var r_cnt := int(rows_spin.value)
+	var total: int = max(1, c_cnt * r_cnt - 1)
+	var cell_w := 200
+	var cell_h := 200
+	if ratio_option.selected == 1: cell_w = 135; cell_h = 240
+	elif ratio_option.selected == 2: cell_w = 240; cell_h = 135
+	elif ratio_option.selected == 3: cell_w = 165; cell_h = 220
+	var img := Image.create(cell_w * c_cnt, cell_h * r_cnt, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.93, 0.90, 0.84))
-	for row in range(3):
-		for col in range(3):
-			var idx := row * 3 + col
-			var cx := col * 200 + 40 + idx * 14
-			var cy := row * 200 + 130 - int(sin(idx / 8.0 * PI) * 55)
-			for x in range(col * 200 + 15, col * 200 + 185):
-				img.set_pixel(x, row * 200 + 160, Color(0.2, 0.2, 0.2))
-			for y in range(row * 200 + 120, row * 200 + 160):
-				img.set_pixel(col * 200 + 115, y, Color(0.75, 0.2, 0.15))
-				img.set_pixel(col * 200 + 116, y, Color(0.75, 0.2, 0.15))
-			for dy in range(-22, 18):
+	for row in range(r_cnt):
+		for col in range(c_cnt):
+			var idx := row * c_cnt + col
+			var ox := col * cell_w
+			var oy := row * cell_h
+			var cx := ox + int(cell_w * 0.25) + idx * int(cell_w * 0.06)
+			var cy := oy + int(cell_h * 0.65) - int(sin(float(idx) / float(total) * PI) * (cell_h * 0.25))
+			var ground_y := oy + int(cell_h * 0.8)
+			for x in range(ox + 12, ox + cell_w - 12):
+				img.set_pixel(x, ground_y, Color(0.2, 0.2, 0.2))
+			for y in range(ground_y - 35, ground_y):
+				img.set_pixel(ox + int(cell_w * 0.58), y, Color(0.75, 0.2, 0.15))
+			for dy in range(-20, 16):
 				img.set_pixel(cx, cy + dy, Color(0.1, 0.1, 0.15))
 				img.set_pixel(cx + 1, cy + dy, Color(0.1, 0.1, 0.15))
-			for dx in range(-18, 24):
+			for dx in range(-16, 22):
 				img.set_pixel(cx + dx, cy - 4 + int(dx * 0.2), Color(0.15, 0.35, 0.65))
 	loaded_image = img
 	_slice_sheet()
@@ -510,17 +591,14 @@ func _on_image_selected(path: String) -> void:
 
 func _on_audio_selected(path: String) -> void:
 	var ext := path.get_extension().to_lower()
-	if ext == "ogg":
-		audio_player.stream = AudioStreamOggVorbis.load_from_file(path)
-	elif ext == "wav":
-		audio_player.stream = AudioStreamWAV.load_from_file(path)
+	if ext == "ogg": audio_player.stream = AudioStreamOggVorbis.load_from_file(path)
+	elif ext == "wav": audio_player.stream = AudioStreamWAV.load_from_file(path)
 	if audio_player.stream:
 		audio_player.play()
 		status_label.text = "Статус: Аудио чтеца подключено — %s" % path.get_file()
 
 func _slice_sheet() -> void:
-	if loaded_image == null:
-		return
+	if loaded_image == null: return
 	var cols := int(cols_spin.value)
 	var rows := int(rows_spin.value)
 	var crop_pct := crop_spin.value / 100.0
@@ -530,123 +608,69 @@ func _slice_sheet() -> void:
 	var pad_y := int(raw_h * crop_pct)
 	var cell_w: int = max(8, int(raw_w - pad_x * 2))
 	var cell_h: int = max(8, int(raw_h - pad_y * 2))
-
 	var marked := loaded_image.duplicate()
-	sliced_textures.clear()
-	sliced_images.clear()
-	sequence.clear()
-	var base_center := Vector2.ZERO
-	var has_base := false
-
+	sliced_textures.clear(); sliced_images.clear(); sequence.clear()
+	var base_center := Vector2.ZERO; var has_base := false
 	for r in range(rows):
 		for c in range(cols):
-			var sx := int(c * raw_w + pad_x)
-			var sy := int(r * raw_h + pad_y)
+			var sx := int(c * raw_w + pad_x); var sy := int(r * raw_h + pad_y)
 			_draw_rect_outline(marked, Rect2i(sx, sy, cell_w, cell_h), Color(0.95, 0.25, 0.25))
 			var cell := loaded_image.get_region(Rect2i(sx, sy, cell_w, cell_h))
 			if align_check.button_pressed:
 				var center := _compute_center_of_mass(cell)
-				if not has_base:
-					base_center = center
-					has_base = true
+				if not has_base: base_center = center; has_base = true
 				else:
 					var shift := (base_center - center).clamp(Vector2(-cell_w * 0.15, -cell_h * 0.15), Vector2(cell_w * 0.15, cell_h * 0.15))
 					cell = _shift_image(cell, Vector2i(int(shift.x), int(shift.y)))
 			var idx := sliced_images.size()
-			sliced_images.append(cell)
-			sliced_textures.append(ImageTexture.create_from_image(cell))
+			sliced_images.append(cell); sliced_textures.append(ImageTexture.create_from_image(cell))
 			sequence.append({"tex_idx": idx, "enabled": true, "hold": 1, "offset": Vector2.ZERO})
-
 	source_rect.texture = ImageTexture.create_from_image(marked)
-	current_seq_pos = 0
-	selected_seq_pos = 0
-	play_direction = 1
-	current_hold_tick = 0
-	_rebuild_timeline()
-	_sync_offset_spins()
-	_refresh_preview_display()
+	current_seq_pos = 0; selected_seq_pos = 0; play_direction = 1; current_hold_tick = 0
+	_rebuild_timeline(); _sync_offset_spins(); _refresh_preview_display()
 
 func _rebuild_timeline() -> void:
-	for child in timeline_hbox.get_children():
-		child.queue_free()
-
+	for child in timeline_hbox.get_children(): child.queue_free()
 	for i in range(sequence.size()):
 		var item: Dictionary = sequence[i]
-		var tex_idx: int = item["tex_idx"]
 		var is_en: bool = item["enabled"]
-		var hold_val: int = item["hold"]
-
 		var card := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.16, 0.18, 0.21) if is_en else Color(0.22, 0.10, 0.10)
 		sb.border_color = Color(0.95, 0.78, 0.25) if (i == selected_seq_pos) else (Color(0.35, 0.38, 0.42) if is_en else Color(0.75, 0.2, 0.2))
 		sb.set_border_width_all(2 if (i == selected_seq_pos) else 1)
-		sb.set_corner_radius_all(4)
-		sb.set_content_margin_all(3)
-		card.add_theme_stylebox_override("panel", sb)
-		timeline_hbox.add_child(card)
-
-		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 2)
-		card.add_child(vb)
-
+		sb.set_corner_radius_all(4); sb.set_content_margin_all(3)
+		card.add_theme_stylebox_override("panel", sb); timeline_hbox.add_child(card)
+		var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 2); card.add_child(vb)
 		var thumb_btn := TextureButton.new()
-		thumb_btn.texture_normal = sliced_textures[tex_idx]
-		thumb_btn.ignore_texture_size = true
-		thumb_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		thumb_btn.custom_minimum_size = Vector2(64, 54)
+		thumb_btn.texture_normal = sliced_textures[item["tex_idx"]]
+		thumb_btn.ignore_texture_size = true; thumb_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		thumb_btn.custom_minimum_size = Vector2(62, 52)
 		thumb_btn.modulate = Color(1, 1, 1, 1.0) if is_en else Color(1, 0.4, 0.4, 0.4)
 		thumb_btn.gui_input.connect(func(ev: InputEvent):
 			if ev is InputEventMouseButton and ev.pressed:
 				if ev.button_index == MOUSE_BUTTON_LEFT:
-					selected_seq_pos = i
-					current_seq_pos = i
-					is_playing = false
-					_sync_offset_spins()
-					_rebuild_timeline()
-					_refresh_preview_display()
+					selected_seq_pos = i; current_seq_pos = i; is_playing = false
+					_sync_offset_spins(); _rebuild_timeline(); _refresh_preview_display()
 				elif ev.button_index == MOUSE_BUTTON_RIGHT:
 					sequence[i]["enabled"] = not sequence[i]["enabled"]
-					_rebuild_timeline()
-					_refresh_preview_display()
+					_rebuild_timeline(); _refresh_preview_display()
 		)
 		vb.add_child(thumb_btn)
-
-		var ctrl_row := HBoxContainer.new()
-		ctrl_row.add_theme_constant_override("separation", 2)
-		vb.add_child(ctrl_row)
-
-		var left_b := Button.new()
-		left_b.text = "<"
-		left_b.custom_minimum_size = Vector2(18, 20)
-		left_b.disabled = (i == 0)
+		var ctrl_row := HBoxContainer.new(); ctrl_row.add_theme_constant_override("separation", 2); vb.add_child(ctrl_row)
+		var left_b := Button.new(); left_b.text = "<"; left_b.custom_minimum_size = Vector2(18, 20); left_b.disabled = (i == 0)
 		left_b.pressed.connect(func():
-			var tmp = sequence[i - 1]
-			sequence[i - 1] = sequence[i]
-			sequence[i] = tmp
+			var tmp = sequence[i - 1]; sequence[i - 1] = sequence[i]; sequence[i] = tmp
 			if selected_seq_pos == i: selected_seq_pos = i - 1
 			_rebuild_timeline()
 		)
 		ctrl_row.add_child(left_b)
-
-		var hold_b := Button.new()
-		hold_b.text = "%dx" % hold_val
-		hold_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hold_b.custom_minimum_size = Vector2(24, 20)
-		hold_b.pressed.connect(func():
-			sequence[i]["hold"] = (sequence[i]["hold"] % 4) + 1
-			_rebuild_timeline()
-		)
+		var hold_b := Button.new(); hold_b.text = "%dx" % item["hold"]; hold_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hold_b.custom_minimum_size = Vector2(24, 20)
+		hold_b.pressed.connect(func(): sequence[i]["hold"] = (sequence[i]["hold"] % 4) + 1; _rebuild_timeline())
 		ctrl_row.add_child(hold_b)
-
-		var right_b := Button.new()
-		right_b.text = ">"
-		right_b.custom_minimum_size = Vector2(18, 20)
-		right_b.disabled = (i == sequence.size() - 1)
+		var right_b := Button.new(); right_b.text = ">"; right_b.custom_minimum_size = Vector2(18, 20); right_b.disabled = (i == sequence.size() - 1)
 		right_b.pressed.connect(func():
-			var tmp = sequence[i + 1]
-			sequence[i + 1] = sequence[i]
-			sequence[i] = tmp
+			var tmp = sequence[i + 1]; sequence[i + 1] = sequence[i]; sequence[i] = tmp
 			if selected_seq_pos == i: selected_seq_pos = i + 1
 			_rebuild_timeline()
 		)
@@ -655,85 +679,62 @@ func _rebuild_timeline() -> void:
 func _sync_offset_spins() -> void:
 	if selected_seq_pos >= 0 and selected_seq_pos < sequence.size():
 		var off: Vector2 = sequence[selected_seq_pos]["offset"]
-		offset_x_spin.set_value_no_signal(off.x)
-		offset_y_spin.set_value_no_signal(off.y)
+		offset_x_spin.set_value_no_signal(off.x); offset_y_spin.set_value_no_signal(off.y)
 
 func _on_manual_offset_changed(_v: float) -> void:
 	if selected_seq_pos >= 0 and selected_seq_pos < sequence.size():
 		sequence[selected_seq_pos]["offset"] = Vector2(offset_x_spin.value, offset_y_spin.value)
-		current_seq_pos = selected_seq_pos
-		_refresh_preview_display()
+		current_seq_pos = selected_seq_pos; _refresh_preview_display()
 
 func _get_enabled_indices() -> Array[int]:
 	var res: Array[int] = []
 	for i in range(sequence.size()):
-		if sequence[i]["enabled"]:
-			res.append(i)
+		if sequence[i]["enabled"]: res.append(i)
 	return res
 
 func _refresh_preview_display() -> void:
-	if sequence.is_empty():
-		return
+	if sequence.is_empty(): return
 	var pos := clampi(current_seq_pos, 0, sequence.size() - 1)
 	var item := sequence[pos]
 	preview_rect.texture = sliced_textures[item["tex_idx"]]
 	var j := jitter_spin.value if is_playing else 0.0
 	preview_rect.position = item["offset"] + Vector2(randf_range(-j, j), randf_range(-j, j))
-
 	if onion_check.button_pressed:
 		var enabled := _get_enabled_indices()
 		var idx_in_en := enabled.find(pos)
 		if enabled.size() > 1 and idx_in_en != -1:
-			var prev_pos := enabled[(idx_in_en - 1 + enabled.size()) % enabled.size()]
-			var prev_item := sequence[prev_pos]
+			var prev_item := sequence[enabled[(idx_in_en - 1 + enabled.size()) % enabled.size()]]
 			onion_rect.texture = sliced_textures[prev_item["tex_idx"]]
-			onion_rect.position = prev_item["offset"]
-			onion_rect.visible = true
-		else:
-			onion_rect.visible = false
-	else:
-		onion_rect.visible = false
+			onion_rect.position = prev_item["offset"]; onion_rect.visible = true
+		else: onion_rect.visible = false
+	else: onion_rect.visible = false
 
 func _compute_center_of_mass(img: Image) -> Vector2:
-	var w := img.get_width()
-	var h := img.get_height()
-	var bg := img.get_pixel(0, 0)
-	var sum := Vector2.ZERO
-	var weight := 0.0
+	var w := img.get_width(); var h := img.get_height(); var bg := img.get_pixel(0, 0)
+	var sum := Vector2.ZERO; var weight := 0.0
 	for y in range(0, h, 2):
 		for x in range(0, w, 2):
 			var p := img.get_pixel(x, y)
 			var diff := absf(p.r - bg.r) + absf(p.g - bg.g) + absf(p.b - bg.b)
-			if diff > 0.18:
-				sum += Vector2(x, y) * diff
-				weight += diff
+			if diff > 0.18: sum += Vector2(x, y) * diff; weight += diff
 	return sum / weight if weight > 0.0 else Vector2(w * 0.5, h * 0.5)
 
 func _shift_image(src: Image, offset: Vector2i) -> Image:
-	var w := src.get_width()
-	var h := src.get_height()
+	var w := src.get_width(); var h := src.get_height()
 	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	out.fill(src.get_pixel(0, 0))
-	out.blit_rect(src, Rect2i(0, 0, w, h), offset)
+	out.fill(src.get_pixel(0, 0)); out.blit_rect(src, Rect2i(0, 0, w, h), offset)
 	return out
 
 func _draw_rect_outline(img: Image, rect: Rect2i, col: Color) -> void:
 	var x2: int = min(img.get_width() - 1, rect.position.x + rect.size.x - 1)
 	var y2: int = min(img.get_height() - 1, rect.position.y + rect.size.y - 1)
-	for x in range(rect.position.x, x2 + 1):
-		img.set_pixel(x, rect.position.y, col)
-		img.set_pixel(x, y2, col)
-	for y in range(rect.position.y, y2 + 1):
-		img.set_pixel(rect.position.x, y, col)
-		img.set_pixel(x2, y, col)
+	for x in range(rect.position.x, x2 + 1): img.set_pixel(x, rect.position.y, col); img.set_pixel(x, y2, col)
+	for y in range(rect.position.y, y2 + 1): img.set_pixel(rect.position.x, y, col); img.set_pixel(x2, y, col)
 
 func _process(delta: float) -> void:
-	if not is_playing or sequence.is_empty():
-		return
+	if not is_playing or sequence.is_empty(): return
 	var enabled := _get_enabled_indices()
-	if enabled.is_empty():
-		return
-
+	if enabled.is_empty(): return
 	var step: float = 1.0 / max(1.0, fps_spin.value)
 	anim_accumulator += delta
 	if anim_accumulator >= step:
@@ -744,35 +745,22 @@ func _process(delta: float) -> void:
 			if current_hold_tick >= cur_item["hold"]:
 				current_hold_tick = 0
 				var idx_in_en := enabled.find(current_seq_pos)
-				if idx_in_en == -1:
-					idx_in_en = 0
+				if idx_in_en == -1: idx_in_en = 0
 				var mode := loop_mode_option.selected
-				if mode == 0:
-					idx_in_en = (idx_in_en + 1) % enabled.size()
-				elif mode == 1:
-					if enabled.size() > 1:
-						idx_in_en += play_direction
-						if idx_in_en >= enabled.size():
-							idx_in_en = enabled.size() - 2
-							play_direction = -1
-						elif idx_in_en < 0:
-							idx_in_en = 1
-							play_direction = 1
-				elif mode == 2:
-					idx_in_en = (idx_in_en - 1 + enabled.size()) % enabled.size()
+				if mode == 0: idx_in_en = (idx_in_en + 1) % enabled.size()
+				elif mode == 1 and enabled.size() > 1:
+					idx_in_en += play_direction
+					if idx_in_en >= enabled.size(): idx_in_en = enabled.size() - 2; play_direction = -1
+					elif idx_in_en < 0: idx_in_en = 1; play_direction = 1
+				elif mode == 2: idx_in_en = (idx_in_en - 1 + enabled.size()) % enabled.size()
 				current_seq_pos = enabled[idx_in_en]
-
-		_refresh_preview_display()
-		overlay_control.queue_redraw()
+		_refresh_preview_display(); overlay_control.queue_redraw()
 
 func _draw_overlay() -> void:
 	var sz := overlay_control.size
 	var r_idx := reaction_option.selected
-	var r_type := "none"
-	var r_sym := ""
-	if r_idx >= 0 and r_idx < reactions_list.size():
-		r_type = reactions_list[r_idx].get("type", "none")
-		r_sym = reactions_list[r_idx].get("symbol", "")
+	var r_type: String = reactions_list[r_idx].get("type", "none") if (r_idx >= 0 and r_idx < reactions_list.size()) else "none"
+	var r_sym: String = reactions_list[r_idx].get("symbol", "") if (r_idx >= 0 and r_idx < reactions_list.size()) else ""
 	if cutaway_mode_check.button_pressed:
 		overlay_control.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.08, 0.08, 0.09, 0.72), true)
 	if r_type == "procedural_rain":
@@ -789,21 +777,57 @@ func _draw_overlay() -> void:
 		overlay_control.draw_rect(Rect2(Vector2(20, sz.y - 68), Vector2(sz.x - 40, 46)), Color(0.05, 0.05, 0.06, 0.78), true)
 		overlay_control.draw_string(ThemeDB.fallback_font, Vector2(36, sz.y - 38), txt, HORIZONTAL_ALIGNMENT_LEFT, int(sz.x - 72), 20, Color(0.96, 0.94, 0.88))
 
-func _export_frames() -> void:
+func _render_sequence_to_disk(dir_path: String) -> int:
 	var enabled := _get_enabled_indices()
-	if enabled.is_empty():
-		return
-	var dir_path := "user://exports"
+	if enabled.is_empty(): return 0
 	DirAccess.make_dir_recursive_absolute(dir_path)
 	var out_num := 1
-	for seq_idx in enabled:
+	var render_order := enabled.duplicate()
+	if loop_mode_option.selected == 1 and enabled.size() > 2:
+		for k in range(enabled.size() - 2, 0, -1): render_order.append(enabled[k])
+	elif loop_mode_option.selected == 2:
+		render_order.reverse()
+	for seq_idx in render_order:
 		var item := sequence[seq_idx]
 		var img: Image = sliced_images[item["tex_idx"]]
-		if item["offset"] != Vector2.ZERO:
-			img = _shift_image(img, Vector2i(int(item["offset"].x), int(item["offset"].y)))
+		if item["offset"] != Vector2.ZERO: img = _shift_image(img, Vector2i(int(item["offset"].x), int(item["offset"].y)))
 		for h in range(item["hold"]):
 			img.save_png("%s/kineograph_frame_%03d.png" % [dir_path, out_num])
 			out_num += 1
+	return out_num - 1
+
+func _export_frames() -> void:
+	var dir_path := "user://exports"
+	var count := _render_sequence_to_disk(dir_path)
+	if count == 0: return
 	var real_path := ProjectSettings.globalize_path(dir_path)
-	status_label.text = "Статус: Сохранено %d кадров в %s" % [out_num - 1, real_path]
+	status_label.text = "Статус: Сохранено %d кадров PNG в %s" % [count, real_path]
 	OS.shell_open(real_path)
+
+func _export_video_and_gif() -> void:
+	var dir_path := "user://exports"
+	var real_path := ProjectSettings.globalize_path(dir_path)
+	var dir := DirAccess.open(dir_path)
+	if dir:
+		dir.list_dir_begin()
+		var fn := dir.get_next()
+		while fn != "":
+			if fn.begins_with("kineograph_frame_") and fn.ends_with(".png"): dir.remove(fn)
+			fn = dir.get_next()
+	var count := _render_sequence_to_disk(dir_path)
+	if count == 0: return
+	var ffmpeg_bin := "/opt/homebrew/bin/ffmpeg"
+	if not FileAccess.file_exists(ffmpeg_bin):
+		ffmpeg_bin = "/usr/local/bin/ffmpeg" if FileAccess.file_exists("/usr/local/bin/ffmpeg") else "ffmpeg"
+	var fps_str := str(int(fps_spin.value))
+	var in_pat := real_path + "/kineograph_frame_%03d.png"
+	var out_mp4 := real_path + "/kineograph_out.mp4"
+	var out_gif := real_path + "/kineograph_out.gif"
+	var out_log := []
+	var err1 := OS.execute(ffmpeg_bin, ["-y", "-framerate", fps_str, "-i", in_pat, "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_mp4], out_log, true)
+	OS.execute(ffmpeg_bin, ["-y", "-framerate", fps_str, "-i", in_pat, "-vf", "split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", out_gif], out_log, true)
+	if err1 == 0:
+		status_label.text = "Статус: Рендер MP4 и GIF завершен (%d FPS) -> %s" % [int(fps_spin.value), real_path]
+		OS.shell_open(real_path)
+	else:
+		status_label.text = "Статус: Ошибка ffmpeg (код %d)." % err1
