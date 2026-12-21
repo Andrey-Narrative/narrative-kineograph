@@ -43,7 +43,7 @@ var I18N := {
 		"video": "🎬 MP4 / GIF",
 		"cut_ph": "Текст перебивки / афоризм (для склейки сеток)...",
 		"cut_chk": "Стоп-перебивка",
-		"audio": "🎙️ Звук (OGG/WAV)",
+		"audio": "🎙️ Звук (MP3/OGG/WAV)",
 		"left_hdr": "ИСХОДНЫЙ ЛИСТ СЕТКИ (РАЗМЕТКА КАДРОВ)",
 		"right_hdr": "ЖИВОЙ КИНЕОГРАФ (ПРЕДПРОСМОТР АНИМАЦИИ)",
 		"tl_hdr": "МОНТАЖ: ЛКМ выбор • ПКМ/[X] вкл/выкл • </> порядок • [H] пауза 1x-4x • [←/→] кадр • [Shift+Стрелки] сдвиг",
@@ -63,7 +63,7 @@ var I18N := {
 		"video": "🎬 MP4 / GIF",
 		"cut_ph": "Intertitle / aphorism text (for bridging grids)...",
 		"cut_chk": "Stop-Intertitle",
-		"audio": "🎙️ Audio (OGG/WAV)",
+		"audio": "🎙️ Audio (MP3/OGG/WAV)",
 		"left_hdr": "SOURCE SPRITE SHEET (FRAME GRID)",
 		"right_hdr": "LIVE KINEOGRAPH (ANIMATION PREVIEW)",
 		"tl_hdr": "SEQUENCER: LMB select • RMB/[X] toggle • </> order • [H] hold 1x-4x • [←/→] step • [Shift+Arrows] nudge",
@@ -83,7 +83,7 @@ var I18N := {
 		"video": "🎬 MP4 / GIF",
 		"cut_ph": "Texto de intertítulo / aforismo (para unir escenas)...",
 		"cut_chk": "Modo Intertítulo",
-		"audio": "🎙️ Voz (OGG/WAV)",
+		"audio": "🎙️ Voz (MP3/OGG/WAV)",
 		"left_hdr": "HOJA ORIGINAL (CUADRÍCULA DE FOTOGRAMAS)",
 		"right_hdr": "CINEÓGRAFO EN VIVO (VISTA PREVIA)",
 		"tl_hdr": "SECUENCIADOR: Clic elegir • Der/[X] activar • </> orden • [H] pausa • [←/→] paso • [Shift+Flechas] mover",
@@ -317,7 +317,7 @@ func _build_ui() -> void:
 	cutaway_mode_check.custom_minimum_size = Vector2(145, 32)
 	r_hbox.add_child(cutaway_mode_check)
 
-	audio_btn_ref = _make_btn("🎙️ Звук (OGG/WAV)", Color(0.42, 0.28, 0.58), 185)
+	audio_btn_ref = _make_btn("🎙️ Звук (MP3/OGG/WAV)", Color(0.42, 0.28, 0.58), 185)
 	audio_btn_ref.pressed.connect(func(): audio_dialog.popup_centered(Vector2i(800, 520)))
 	r_hbox.add_child(audio_btn_ref)
 
@@ -389,7 +389,7 @@ func _build_ui() -> void:
 	audio_dialog = FileDialog.new()
 	audio_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	audio_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	audio_dialog.filters = PackedStringArray(["*.ogg, *.wav ; Audio"])
+	audio_dialog.filters = PackedStringArray(["*.mp3, *.ogg, *.wav ; Audio"])
 	audio_dialog.file_selected.connect(_on_audio_selected)
 	add_child(audio_dialog)
 
@@ -593,7 +593,8 @@ func _on_image_selected(path: String) -> void:
 func _on_audio_selected(path: String) -> void:
 	loaded_audio_path = path
 	var ext := path.get_extension().to_lower()
-	if ext == "ogg": audio_player.stream = AudioStreamOggVorbis.load_from_file(path)
+	if ext == "mp3": audio_player.stream = AudioStreamMP3.load_from_file(path)
+	elif ext == "ogg": audio_player.stream = AudioStreamOggVorbis.load_from_file(path)
 	elif ext == "wav": audio_player.stream = AudioStreamWAV.load_from_file(path)
 	if audio_player.stream:
 		audio_player.play()
