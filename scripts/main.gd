@@ -120,6 +120,7 @@ var status_label: Label
 var file_dialog: FileDialog
 var audio_dialog: FileDialog
 var audio_player: AudioStreamPlayer
+var loaded_audio_path: String = ""
 
 func _ready() -> void:
 	_load_packs()
@@ -590,6 +591,7 @@ func _on_image_selected(path: String) -> void:
 		status_label.text = "Статус: Загружен лист %dx%d px (%s)" % [img.get_width(), img.get_height(), path.get_file()]
 
 func _on_audio_selected(path: String) -> void:
+	loaded_audio_path = path
 	var ext := path.get_extension().to_lower()
 	if ext == "ogg": audio_player.stream = AudioStreamOggVorbis.load_from_file(path)
 	elif ext == "wav": audio_player.stream = AudioStreamWAV.load_from_file(path)
@@ -824,7 +826,12 @@ func _export_video_and_gif() -> void:
 	var out_mp4 := real_path + "/kineograph_out.mp4"
 	var out_gif := real_path + "/kineograph_out.gif"
 	var out_log := []
-	var err1 := OS.execute(ffmpeg_bin, ["-y", "-framerate", fps_str, "-i", in_pat, "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_mp4], out_log, true)
+	var mp4_args := ["-y"]
+	if loaded_audio_path != "" and FileAccess.file_exists(loaded_audio_path):
+		mp4_args.append_array(["-stream_loop", "-1", "-framerate", fps_str, "-i", in_pat, "-i", loaded_audio_path, "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", out_mp4])
+	else:
+		mp4_args.append_array(["-framerate", fps_str, "-i", in_pat, "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_mp4])
+	var err1 := OS.execute(ffmpeg_bin, mp4_args, out_log, true)
 	OS.execute(ffmpeg_bin, ["-y", "-framerate", fps_str, "-i", in_pat, "-vf", "split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", out_gif], out_log, true)
 	if err1 == 0:
 		status_label.text = "Статус: Рендер MP4 и GIF завершен (%d FPS) -> %s" % [int(fps_spin.value), real_path]
