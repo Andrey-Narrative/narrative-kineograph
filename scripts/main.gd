@@ -760,25 +760,32 @@ func _process(delta: float) -> void:
 		_refresh_preview_display(); overlay_control.queue_redraw()
 
 func _draw_overlay() -> void:
-	var sz := overlay_control.size
+	_draw_overlay_on_canvas(overlay_control, overlay_control.size)
+
+func _draw_overlay_on_canvas(canvas: CanvasItem, sz: Vector2) -> void:
 	var r_idx := reaction_option.selected
 	var r_type: String = reactions_list[r_idx].get("type", "none") if (r_idx >= 0 and r_idx < reactions_list.size()) else "none"
 	var r_sym: String = reactions_list[r_idx].get("symbol", "") if (r_idx >= 0 and r_idx < reactions_list.size()) else ""
 	if cutaway_mode_check.button_pressed:
-		overlay_control.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.08, 0.08, 0.09, 0.72), true)
+		canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.08, 0.08, 0.09, 0.72), true)
+	var scale_f := maxf(0.5, sz.y / 480.0)
 	if r_type == "procedural_rain":
 		for i in range(65):
 			var p1 := Vector2(randf() * sz.x, randf() * sz.y)
-			overlay_control.draw_line(p1, p1 + Vector2(-12, 34), Color(0.85, 0.9, 1.0, 0.35), 1.5)
+			canvas.draw_line(p1, p1 + Vector2(-12, 34) * scale_f, Color(0.85, 0.9, 1.0, 0.35), 1.5 * scale_f)
 	elif r_type == "procedural_snow":
 		for i in range(80):
-			overlay_control.draw_circle(Vector2(randf() * sz.x, randf() * sz.y), randf_range(1.5, 3.5), Color(1, 1, 1, 0.6))
+			canvas.draw_circle(Vector2(randf() * sz.x, randf() * sz.y), randf_range(1.5, 3.5) * scale_f, Color(1, 1, 1, 0.6))
 	elif r_type == "procedural_sign" and r_sym != "":
-		overlay_control.draw_string(ThemeDB.fallback_font, Vector2(sz.x * 0.5 - 30, sz.y * 0.45), r_sym, HORIZONTAL_ALIGNMENT_CENTER, -1, 96, Color(0.95, 0.35, 0.25, 0.9))
+		var f_sz := int(84 * scale_f)
+		canvas.draw_string(ThemeDB.fallback_font, Vector2(sz.x * 0.5 - f_sz * 0.3, sz.y * 0.48), r_sym, HORIZONTAL_ALIGNMENT_CENTER, -1, f_sz, Color(0.95, 0.35, 0.25, 0.9))
 	var txt := cutaway_input.text.strip_edges()
 	if txt != "":
-		overlay_control.draw_rect(Rect2(Vector2(20, sz.y - 68), Vector2(sz.x - 40, 46)), Color(0.05, 0.05, 0.06, 0.78), true)
-		overlay_control.draw_string(ThemeDB.fallback_font, Vector2(36, sz.y - 38), txt, HORIZONTAL_ALIGNMENT_LEFT, int(sz.x - 72), 20, Color(0.96, 0.94, 0.88))
+		var bar_h := 46.0 * scale_f
+		var pad_x := 16.0 * scale_f
+		var font_px := maxi(14, int(19 * scale_f))
+		canvas.draw_rect(Rect2(Vector2(pad_x, sz.y - bar_h - pad_x), Vector2(sz.x - pad_x * 2.0, bar_h)), Color(0.05, 0.05, 0.06, 0.78), true)
+		canvas.draw_string(ThemeDB.fallback_font, Vector2(pad_x + 12.0 * scale_f, sz.y - pad_x - bar_h * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, int(sz.x - (pad_x + 12.0 * scale_f) * 2.0), font_px, Color(0.96, 0.94, 0.88))
 
 func _render_sequence_to_disk(dir_path: String) -> int:
 	var enabled := _get_enabled_indices()
@@ -790,13 +797,35 @@ func _render_sequence_to_disk(dir_path: String) -> int:
 		for k in range(enabled.size() - 2, 0, -1): render_order.append(enabled[k])
 	elif loop_mode_option.selected == 2:
 		render_order.reverse()
+	var base_img: Image = sliced_images[sequence[render_order[0]]["tex_idx"]]
+	var sz := Vector2i(base_img.get_width(), base_img.get_height())
+	var vp := SubViewport.new()
+	vp.size = sz
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var tex_node := TextureRect.new()
+	tex_node.size = Vector2(sz)
+	tex_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	vp.add_child(tex_node)
+	var ov_node := Control.new()
+	ov_node.size = Vector2(sz)
+	ov_node.draw.connect(func(): _draw_overlay_on_canvas(ov_node, Vector2(sz)))
+	vp.add_child(ov_node)
 	for seq_idx in render_order:
 		var item := sequence[seq_idx]
 		var img: Image = sliced_images[item["tex_idx"]]
 		if item["offset"] != Vector2.ZERO: img = _shift_image(img, Vector2i(int(item["offset"].x), int(item["offset"].y)))
+		tex_node.texture = ImageTexture.create_from_image(img)
 		for h in range(item["hold"]):
-			img.save_png("%s/kineograph_frame_%03d.png" % [dir_path, out_num])
+			var j := jitter_spin.value
+			tex_node.position = Vector2(randf_range(-j, j), randf_range(-j, j))
+			ov_node.queue_redraw()
+			RenderingServer.force_draw(false)
+			var out_img := vp.get_texture().get_image()
+			out_img.save_png("%s/kineograph_frame_%03d.png" % [dir_path, out_num])
 			out_num += 1
+	vp.queue_free()
 	return out_num - 1
 
 func _export_frames() -> void:
