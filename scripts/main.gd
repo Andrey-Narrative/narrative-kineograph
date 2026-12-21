@@ -13,6 +13,7 @@ var current_hold_tick: int = 0
 var selected_seq_pos: int = 0
 
 var anim_accumulator: float = 0.0
+var scene_elapsed: float = 0.0
 var is_playing: bool = true
 var current_lang: String = "ru"
 
@@ -31,7 +32,7 @@ var timeline_hdr_lbl: Label
 
 var I18N := {
 	"ru": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.9) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
+		"title": "NARRATIVE KINEOGRAPH (MVP 1.0) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
 		"scene_def": "человек в пальто идёт против ветра, выразительное движение",
 		"copy": "📋 Промпт",
 		"load": "📂 Сетка",
@@ -47,11 +48,11 @@ var I18N := {
 		"left_hdr": "ИСХОДНЫЙ ЛИСТ СЕТКИ (РАЗМЕТКА КАДРОВ)",
 		"right_hdr": "ЖИВОЙ КИНЕОГРАФ (ПРЕДПРОСМОТР АНИМАЦИИ)",
 		"tl_hdr": "МОНТАЖ: ЛКМ выбор • ПКМ/[X] вкл/выкл • </> порядок • [H] пауза 1x-4x • [←/→] кадр • [Shift+Стрелки] сдвиг",
-		"status_ready": "Статус: Готово (MVP 0.9). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
+		"status_ready": "Статус: Готово (MVP 1.0). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
 		"status_copied": "Статус: Промпт скопирован в буфер обмена!"
 	},
 	"en": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.9) • Digital Kineograph — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 1.0) • Digital Kineograph — Andrey Narrativ",
 		"scene_def": "a man in a coat walking against the wind, expressive motion",
 		"copy": "📋 Prompt",
 		"load": "📂 Load Sheet",
@@ -67,11 +68,11 @@ var I18N := {
 		"left_hdr": "SOURCE SPRITE SHEET (FRAME GRID)",
 		"right_hdr": "LIVE KINEOGRAPH (ANIMATION PREVIEW)",
 		"tl_hdr": "SEQUENCER: LMB select • RMB/[X] toggle • </> order • [H] hold 1x-4x • [←/→] step • [Shift+Arrows] nudge",
-		"status_ready": "Status: Ready (MVP 0.9). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
+		"status_ready": "Status: Ready (MVP 1.0). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
 		"status_copied": "Status: Prompt copied to clipboard!"
 	},
 	"es": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.9) • Cineógrafo Digital — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 1.0) • Cineógrafo Digital — Andrey Narrativ",
 		"scene_def": "un hombre con abrigo caminando contra el viento, movimiento expresivo",
 		"copy": "📋 Prompt",
 		"load": "📂 Cargar",
@@ -87,7 +88,7 @@ var I18N := {
 		"left_hdr": "HOJA ORIGINAL (CUADRÍCULA DE FOTOGRAMAS)",
 		"right_hdr": "CINEÓGRAFO EN VIVO (VISTA PREVIA)",
 		"tl_hdr": "SECUENCIADOR: Clic elegir • Der/[X] activar • </> orden • [H] pausa • [←/→] paso • [Shift+Flechas] mover",
-		"status_ready": "Estado: Listo (MVP 0.9). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
+		"status_ready": "Estado: Listo (MVP 1.0). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
 		"status_copied": "Estado: ¡Prompt copiado al portapapeles!"
 	}
 }
@@ -350,6 +351,12 @@ func _build_ui() -> void:
 	cutaway_input = LineEdit.new()
 	cutaway_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cutaway_input.custom_minimum_size = Vector2(180, 32)
+	cutaway_input.text_changed.connect(func(new_t: String):
+		scene_elapsed = 0.0
+		var cues := _parse_subtitle_cues(new_t)
+		if cues.size() > 1: scene_dur_spin.value = ceilf(cues[-1]["end"])
+		overlay_control.queue_redraw()
+	)
 	r_hbox.add_child(cutaway_input)
 
 	cutaway_mode_check = CheckBox.new()
@@ -459,6 +466,40 @@ func _build_ui() -> void:
 
 	_apply_language()
 
+
+func _parse_subtitle_cues(raw_text: String) -> Array[Dictionary]:
+	var cues: Array[Dictionary] = []
+	var clean := raw_text.replace("\n", "|").strip_edges()
+	if clean == "": return cues
+	var parts := clean.split("|", false)
+	var t_cursor := 0.0
+	for part in parts:
+		var s := part.strip_edges()
+		if s == "": continue
+		var dur := 0.0
+		var line_txt := s
+		var colon_idx := s.find(":")
+		if colon_idx > 0 and colon_idx <= 6:
+			var prefix := s.substr(0, colon_idx).strip_edges().replace(",", ".")
+			if prefix.is_valid_float():
+				dur = maxf(0.5, prefix.to_float())
+				line_txt = s.substr(colon_idx + 1).strip_edges()
+		if dur <= 0.0:
+			dur = maxf(2.5, float(line_txt.length()) / 14.0)
+		cues.append({"start": t_cursor, "end": t_cursor + dur, "dur": dur, "text": line_txt})
+		t_cursor += dur
+	return cues
+
+func _get_active_subtitle(raw_text: String, elapsed_sec: float) -> String:
+	var cues := _parse_subtitle_cues(raw_text)
+	if cues.is_empty(): return ""
+	var total_d: float = cues[-1]["end"]
+	var t := fmod(elapsed_sec, maxf(0.1, total_d))
+	for c in cues:
+		if t >= c["start"] and t < c["end"]:
+			return c["text"]
+	return cues[-1]["text"]
+
 func _toggle_playback() -> void:
 	is_playing = not is_playing
 	if audio_player.stream:
@@ -526,7 +567,7 @@ func _apply_language() -> void:
 	play_btn_ref.text = d["play"]
 	export_btn_ref.text = d["export"]
 	video_btn_ref.text = d["video"]
-	cutaway_input.placeholder_text = d["cut_ph"]
+	cutaway_input.placeholder_text = "Фраза 1 | Фраза 2  или  3.5: Первая фраза | 5: Вторая..."
 	cutaway_mode_check.text = d["cut_chk"]
 	audio_btn_ref.text = d["audio"]
 	left_hdr_lbl.text = d["left_hdr"]
@@ -689,6 +730,7 @@ func _on_image_selected(path: String) -> void:
 		status_label.text = "Статус: Загружен лист %dx%d px (%s)" % [img.get_width(), img.get_height(), path.get_file()]
 
 func _on_audio_selected(path: String) -> void:
+	scene_elapsed = 0.0
 	loaded_audio_path = path
 	var ext := path.get_extension().to_lower()
 	if ext == "mp3": audio_player.stream = AudioStreamMP3.load_from_file(path)
@@ -835,6 +877,7 @@ func _draw_rect_outline(img: Image, rect: Rect2i, col: Color) -> void:
 
 func _process(delta: float) -> void:
 	if not is_playing or sequence.is_empty(): return
+	scene_elapsed += delta
 	var enabled := _get_enabled_indices()
 	if enabled.is_empty(): return
 	var step: float = 1.0 / maxf(0.05, fps_spin.value)
@@ -904,7 +947,7 @@ func _apply_single_fx(canvas: CanvasItem, sz: Vector2, r_dict: Dictionary) -> vo
 		var f_sz := int(76 * scale_f)
 		canvas.draw_string(ThemeDB.fallback_font, Vector2(sz.x - f_sz * 1.4, f_sz * 1.25), r_sym, HORIZONTAL_ALIGNMENT_CENTER, -1, f_sz, Color(1, 1, 1, 0.95))
 
-func _draw_overlay_on_canvas(canvas: CanvasItem, sz: Vector2) -> void:
+func _draw_overlay_on_canvas(canvas: CanvasItem, sz: Vector2, at_time: float = -1.0) -> void:
 	if cutaway_mode_check.button_pressed:
 		canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.08, 0.08, 0.09, 0.72), true)
 	if fx1_option.selected >= 0 and fx1_option.selected < fx_items.size():
@@ -914,7 +957,8 @@ func _draw_overlay_on_canvas(canvas: CanvasItem, sz: Vector2) -> void:
 	if emoji_option.selected >= 0 and emoji_option.selected < emoji_items.size():
 		_apply_single_fx(canvas, sz, emoji_items[emoji_option.selected])
 	var scale_f := maxf(0.5, sz.y / 480.0)
-	var txt := cutaway_input.text.strip_edges()
+	var t_val := scene_elapsed if at_time < 0.0 else at_time
+	var txt := _get_active_subtitle(cutaway_input.text, t_val)
 	if txt != "":
 		var bar_h := 46.0 * scale_f
 		var pad_x := 16.0 * scale_f
@@ -944,25 +988,32 @@ func _render_sequence_to_disk(dir_path: String) -> int:
 	tex_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	vp.add_child(tex_node)
+	var render_time := 0.0
+	var frame_dt := 1.0 / maxf(0.05, fps_spin.value)
 	var ov_node := Control.new()
 	ov_node.size = Vector2(sz)
-	ov_node.draw.connect(func(): _draw_overlay_on_canvas(ov_node, Vector2(sz)))
+	ov_node.draw.connect(func(): _draw_overlay_on_canvas(ov_node, Vector2(sz), render_time))
 	vp.add_child(ov_node)
-	for seq_idx in render_order:
-		var item := sequence[seq_idx]
-		var img: Image = sliced_images[item["tex_idx"]]
-		if item["offset"] != Vector2.ZERO: img = _shift_image(img, Vector2i(int(item["offset"].x), int(item["offset"].y)))
-		tex_node.texture = ImageTexture.create_from_image(img)
-		for h in range(item["hold"]):
-			var j := jitter_spin.value
-			tex_node.position = Vector2(randf_range(-j, j), randf_range(-j, j))
-			ov_node.queue_redraw()
-			await get_tree().process_frame
-			await RenderingServer.frame_post_draw
-			var out_img := vp.get_texture().get_image()
-			out_img.convert(Image.FORMAT_RGB8)
-			out_img.save_png("%s/kineograph_frame_%03d.png" % [dir_path, out_num])
-			out_num += 1
+	var cues := _parse_subtitle_cues(cutaway_input.text)
+	var target_dur: float = cues[-1]["end"] if cues.size() > 1 else 0.0
+	while true:
+		for seq_idx in render_order:
+			var item := sequence[seq_idx]
+			var img: Image = sliced_images[item["tex_idx"]]
+			if item["offset"] != Vector2.ZERO: img = _shift_image(img, Vector2i(int(item["offset"].x), int(item["offset"].y)))
+			tex_node.texture = ImageTexture.create_from_image(img)
+			for h in range(item["hold"]):
+				var j := jitter_spin.value
+				tex_node.position = Vector2(randf_range(-j, j), randf_range(-j, j))
+				ov_node.queue_redraw()
+				await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				var out_img := vp.get_texture().get_image()
+				out_img.convert(Image.FORMAT_RGB8)
+				out_img.save_png("%s/kineograph_frame_%03d.png" % [dir_path, out_num])
+				out_num += 1
+				render_time += frame_dt
+		if render_time >= target_dur: break
 	vp.queue_free()
 	return out_num - 1
 
@@ -1112,7 +1163,7 @@ func _export_full_film() -> void:
 			if sc["fx1"] >= 0 and sc["fx1"] < fx_items.size(): _apply_single_fx(ov, Vector2(sz), fx_items[sc["fx1"]])
 			if sc["fx2"] >= 0 and sc["fx2"] < fx_items.size(): _apply_single_fx(ov, Vector2(sz), fx_items[sc["fx2"]])
 			if sc["emoji"] >= 0 and sc["emoji"] < emoji_items.size(): _apply_single_fx(ov, Vector2(sz), emoji_items[sc["emoji"]])
-			var t_str: String = sc["text"]
+			var t_str := _get_active_subtitle(sc["text"], sc.get("_cur_t", 0.0))
 			if t_str != "":
 				var sf := maxf(0.5, float(sz.y) / 480.0); var bh := 46.0 * sf; var px := 16.0 * sf
 				ov.draw_rect(Rect2(Vector2(px, sz.y - bh - px), Vector2(sz.x - px * 2.0, bh)), Color(0.05, 0.05, 0.06, 0.82), true)
@@ -1120,14 +1171,21 @@ func _export_full_film() -> void:
 		)
 		vp.add_child(ov)
 		var f_num := 1
-		for k in range(imgs.size()):
-			tn.texture = ImageTexture.create_from_image(imgs[k])
-			for h in range(int(holds[k])):
-				var j: float = sc["jitter"]
-				tn.position = Vector2(randf_range(-j, j), randf_range(-j, j))
-				ov.queue_redraw(); await get_tree().process_frame; await RenderingServer.frame_post_draw
-				var oimg := vp.get_texture().get_image(); oimg.convert(Image.FORMAT_RGB8)
-				oimg.save_png("%s/f_%03d.png" % [sc_dir, f_num]); f_num += 1
+		var sc_t := 0.0
+		var sc_dt := 1.0 / maxf(0.05, float(sc["fps"]))
+		var max_sc_t := float(sc["duration"]) if _parse_subtitle_cues(sc["text"]).size() > 1 else 0.0
+		while true:
+			for k in range(imgs.size()):
+				tn.texture = ImageTexture.create_from_image(imgs[k])
+				for h in range(int(holds[k])):
+					sc["_cur_t"] = sc_t
+					var j: float = sc["jitter"]
+					tn.position = Vector2(randf_range(-j, j), randf_range(-j, j))
+					ov.queue_redraw(); await get_tree().process_frame; await RenderingServer.frame_post_draw
+					var oimg := vp.get_texture().get_image(); oimg.convert(Image.FORMAT_RGB8)
+					oimg.save_png("%s/f_%03d.png" % [sc_dir, f_num]); f_num += 1
+					sc_t += sc_dt
+			if sc_t >= max_sc_t: break
 		vp.queue_free()
 		var clip_mp4 := "%s/clip_%03d.mp4" % [real_path, s_idx + 1]
 		var vf_scale := "scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:color=black" % [target_w, target_h, target_w, target_h]
