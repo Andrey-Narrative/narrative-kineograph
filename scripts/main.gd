@@ -31,7 +31,7 @@ var timeline_hdr_lbl: Label
 
 var I18N := {
 	"ru": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.6) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.7) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
 		"scene_def": "человек в пальто идёт против ветра, выразительное движение",
 		"copy": "📋 Промпт",
 		"load": "📂 Сетка",
@@ -47,11 +47,11 @@ var I18N := {
 		"left_hdr": "ИСХОДНЫЙ ЛИСТ СЕТКИ (РАЗМЕТКА КАДРОВ)",
 		"right_hdr": "ЖИВОЙ КИНЕОГРАФ (ПРЕДПРОСМОТР АНИМАЦИИ)",
 		"tl_hdr": "МОНТАЖ: ЛКМ выбор • ПКМ/[X] вкл/выкл • </> порядок • [H] пауза 1x-4x • [←/→] кадр • [Shift+Стрелки] сдвиг",
-		"status_ready": "Статус: Готово (MVP 0.6). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
+		"status_ready": "Статус: Готово (MVP 0.7). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
 		"status_copied": "Статус: Промпт скопирован в буфер обмена!"
 	},
 	"en": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.6) • Digital Kineograph — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.7) • Digital Kineograph — Andrey Narrativ",
 		"scene_def": "a man in a coat walking against the wind, expressive motion",
 		"copy": "📋 Prompt",
 		"load": "📂 Load Sheet",
@@ -67,11 +67,11 @@ var I18N := {
 		"left_hdr": "SOURCE SPRITE SHEET (FRAME GRID)",
 		"right_hdr": "LIVE KINEOGRAPH (ANIMATION PREVIEW)",
 		"tl_hdr": "SEQUENCER: LMB select • RMB/[X] toggle • </> order • [H] hold 1x-4x • [←/→] step • [Shift+Arrows] nudge",
-		"status_ready": "Status: Ready (MVP 0.6). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
+		"status_ready": "Status: Ready (MVP 0.7). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
 		"status_copied": "Status: Prompt copied to clipboard!"
 	},
 	"es": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.6) • Cineógrafo Digital — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.7) • Cineógrafo Digital — Andrey Narrativ",
 		"scene_def": "un hombre con abrigo caminando contra el viento, movimiento expresivo",
 		"copy": "📋 Prompt",
 		"load": "📂 Cargar",
@@ -87,7 +87,7 @@ var I18N := {
 		"left_hdr": "HOJA ORIGINAL (CUADRÍCULA DE FOTOGRAMAS)",
 		"right_hdr": "CINEÓGRAFO EN VIVO (VISTA PREVIA)",
 		"tl_hdr": "SECUENCIADOR: Clic elegir • Der/[X] activar • </> orden • [H] pausa • [←/→] paso • [Shift+Flechas] mover",
-		"status_ready": "Estado: Listo (MVP 0.6). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
+		"status_ready": "Estado: Listo (MVP 0.7). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
 		"status_copied": "Estado: ¡Prompt copiado al portapapeles!"
 	}
 }
@@ -120,6 +120,12 @@ var onion_rect: TextureRect
 var preview_rect: TextureRect
 var overlay_control: Control
 var timeline_hbox: HBoxContainer
+var reel_hbox: HBoxContainer
+var reel_hdr_lbl: Label
+var scene_dur_spin: SpinBox
+var add_scene_btn: Button
+var build_film_btn: Button
+var storyboard_reel: Array[Dictionary] = []
 var status_label: Label
 var file_dialog: FileDialog
 var audio_dialog: FileDialog
@@ -297,9 +303,18 @@ func _build_ui() -> void:
 	export_btn_ref.pressed.connect(_export_frames)
 	c_flow.add_child(export_btn_ref)
 
-	video_btn_ref = _make_btn("🎬 MP4 / GIF", Color(0.62, 0.24, 0.36), 120)
+	video_btn_ref = _make_btn("🎬 MP4 / GIF", Color(0.62, 0.24, 0.36), 115)
 	video_btn_ref.pressed.connect(_export_video_and_gif)
 	c_flow.add_child(video_btn_ref)
+
+	scene_dur_spin = _make_spin(c_flow, "Сек:", 6, 1, 180, 1, false)
+	add_scene_btn = _make_btn("➕ В сценарий", Color(0.24, 0.50, 0.45), 130)
+	add_scene_btn.pressed.connect(_add_current_to_reel)
+	c_flow.add_child(add_scene_btn)
+
+	build_film_btn = _make_btn("🎞️ Собрать фильм", Color(0.72, 0.36, 0.14), 155)
+	build_film_btn.pressed.connect(_export_full_film)
+	c_flow.add_child(build_film_btn)
 
 	var card3 := _make_card(root_vbox)
 	var r_hbox := HBoxContainer.new()
@@ -389,6 +404,21 @@ func _build_ui() -> void:
 	timeline_hbox = HBoxContainer.new()
 	timeline_hbox.add_theme_constant_override("separation", 6)
 	tl_scroll.add_child(timeline_hbox)
+
+	reel_hdr_lbl = Label.new()
+	reel_hdr_lbl.text = "СЦЕНАРНЫЙ ПЛЕЙЛИСТ (МУЛЬТИ-СЦЕНЫ ДЛЯ ДЛИННОГО ФИЛЬМА — 0 сцен, 0 сек):"
+	reel_hdr_lbl.add_theme_font_size_override("font_size", 11)
+	reel_hdr_lbl.add_theme_color_override("font_color", Color(0.95, 0.78, 0.45))
+	card_tl.add_child(reel_hdr_lbl)
+
+	var reel_scroll := ScrollContainer.new()
+	reel_scroll.custom_minimum_size = Vector2(0, 74)
+	reel_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card_tl.add_child(reel_scroll)
+
+	reel_hbox = HBoxContainer.new()
+	reel_hbox.add_theme_constant_override("separation", 6)
+	reel_scroll.add_child(reel_hbox)
 
 	status_label = Label.new()
 	status_label.add_theme_color_override("font_color", Color(0.65, 0.88, 0.65))
@@ -922,3 +952,146 @@ func _export_video_and_gif() -> void:
 		OS.shell_open(real_path)
 	else:
 		status_label.text = "Статус: Ошибка ffmpeg (%d): %s" % [err1, str(out_log)]
+
+func _add_current_to_reel() -> void:
+	var enabled := _get_enabled_indices()
+	if enabled.is_empty(): return
+	var snap_images: Array = []
+	var snap_holds: Array[int] = []
+	var render_order := enabled.duplicate()
+	if loop_mode_option.selected == 1 and enabled.size() > 2:
+		for k in range(enabled.size() - 2, 0, -1): render_order.append(enabled[k])
+	elif loop_mode_option.selected == 2:
+		render_order.reverse()
+	for seq_idx in render_order:
+		var item := sequence[seq_idx]
+		var img: Image = sliced_images[item["tex_idx"]]
+		if item["offset"] != Vector2.ZERO: img = _shift_image(img, Vector2i(int(item["offset"].x), int(item["offset"].y)))
+		snap_images.append(img.duplicate())
+		snap_holds.append(item["hold"])
+	var thumb := ImageTexture.create_from_image(snap_images[0])
+	storyboard_reel.append({
+		"title": scene_input.text.strip_edges().left(22),
+		"duration": int(scene_dur_spin.value),
+		"fps": int(fps_spin.value),
+		"jitter": jitter_spin.value,
+		"cutaway": cutaway_mode_check.button_pressed,
+		"text": cutaway_input.text.strip_edges(),
+		"fx1": fx1_option.selected,
+		"fx2": fx2_option.selected,
+		"emoji": emoji_option.selected,
+		"images": snap_images,
+		"holds": snap_holds,
+		"thumb": thumb
+	})
+	_rebuild_reel_ui()
+	status_label.text = "Статус: Сцена добавлена в плейлист! Всего сцен: %d" % storyboard_reel.size()
+
+func _rebuild_reel_ui() -> void:
+	for c in reel_hbox.get_children(): c.queue_free()
+	var total_sec := 0
+	for s in storyboard_reel: total_sec += int(s["duration"])
+	var mins := total_sec / 60
+	var secs := total_sec % 60
+	reel_hdr_lbl.text = "СЦЕНАРНЫЙ ПЛЕЙЛИСТ: %d сцен • Общая длительность: %02d:%02d (%d сек)" % [storyboard_reel.size(), mins, secs, total_sec]
+	for i in range(storyboard_reel.size()):
+		var sc: Dictionary = storyboard_reel[i]
+		var pc := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.18, 0.16, 0.14); sb.border_color = Color(0.75, 0.55, 0.25)
+		sb.set_border_width_all(1); sb.set_corner_radius_all(4); sb.set_content_margin_all(4)
+		pc.add_theme_stylebox_override("panel", sb); reel_hbox.add_child(pc)
+		var hb := HBoxContainer.new(); hb.add_theme_constant_override("separation", 5); pc.add_child(hb)
+		var tr := TextureRect.new(); tr.texture = sc["thumb"]; tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; tr.custom_minimum_size = Vector2(46, 46); hb.add_child(tr)
+		var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 2); hb.add_child(vb)
+		var lbl := Label.new(); lbl.text = "#%d • %dс • %s" % [i + 1, sc["duration"], sc["title"]]
+		lbl.add_theme_font_size_override("font_size", 11); vb.add_child(lbl)
+		var brow := HBoxContainer.new(); brow.add_theme_constant_override("separation", 3); vb.add_child(brow)
+		var b_l := Button.new(); b_l.text = "<"; b_l.disabled = (i == 0); b_l.custom_minimum_size = Vector2(22, 22)
+		b_l.pressed.connect(func(): var t = storyboard_reel[i - 1]; storyboard_reel[i - 1] = storyboard_reel[i]; storyboard_reel[i] = t; _rebuild_reel_ui())
+		brow.add_child(b_l)
+		var b_m := Button.new(); b_m.text = "-2с"; b_m.custom_minimum_size = Vector2(30, 22)
+		b_m.pressed.connect(func(): storyboard_reel[i]["duration"] = maxi(1, int(storyboard_reel[i]["duration"]) - 2); _rebuild_reel_ui())
+		brow.add_child(b_m)
+		var b_p := Button.new(); b_p.text = "+2с"; b_p.custom_minimum_size = Vector2(30, 22)
+		b_p.pressed.connect(func(): storyboard_reel[i]["duration"] = int(storyboard_reel[i]["duration"]) + 2; _rebuild_reel_ui())
+		brow.add_child(b_p)
+		var b_r := Button.new(); b_r.text = ">"; b_r.disabled = (i == storyboard_reel.size() - 1); b_r.custom_minimum_size = Vector2(22, 22)
+		b_r.pressed.connect(func(): var t = storyboard_reel[i + 1]; storyboard_reel[i + 1] = storyboard_reel[i]; storyboard_reel[i] = t; _rebuild_reel_ui())
+		brow.add_child(b_r)
+		var b_x := Button.new(); b_x.text = "✖"; b_x.custom_minimum_size = Vector2(22, 22)
+		b_x.pressed.connect(func(): storyboard_reel.remove_at(i); _rebuild_reel_ui())
+		brow.add_child(b_x)
+
+func _export_full_film() -> void:
+	if storyboard_reel.is_empty():
+		status_label.text = "Статус: Сначала добавьте хотя бы одну сцену кнопкой [➕ В сценарий]!"
+		return
+	var dir_path := "user://exports/film_build"
+	DirAccess.make_dir_recursive_absolute(dir_path)
+	var real_path := ProjectSettings.globalize_path(dir_path)
+	var ffmpeg_bin := "/opt/homebrew/bin/ffmpeg"
+	if not FileAccess.file_exists(ffmpeg_bin):
+		ffmpeg_bin = "/usr/local/bin/ffmpeg" if FileAccess.file_exists("/usr/local/bin/ffmpeg") else "ffmpeg"
+	var target_w := 1080; var target_h := 1080
+	if ratio_option.selected == 1: target_w = 1080; target_h = 1920
+	elif ratio_option.selected == 2: target_w = 1920; target_h = 1080
+	elif ratio_option.selected == 3: target_w = 1080; target_h = 1440
+	var concat_lines := PackedStringArray()
+	var out_log := []
+	for s_idx in range(storyboard_reel.size()):
+		status_label.text = "Статус: Рендер сцены %d из %d..." % [s_idx + 1, storyboard_reel.size()]
+		await get_tree().process_frame
+		var sc: Dictionary = storyboard_reel[s_idx]
+		var sc_dir := "%s/sc_%03d" % [dir_path, s_idx + 1]
+		DirAccess.make_dir_recursive_absolute(sc_dir)
+		var sc_real := ProjectSettings.globalize_path(sc_dir)
+		var imgs: Array = sc["images"]; var holds: Array = sc["holds"]
+		var sz := Vector2i(imgs[0].get_width(), imgs[0].get_height())
+		var vp := SubViewport.new(); vp.size = sz; vp.transparent_bg = false; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(vp)
+		var tn := TextureRect.new(); tn.size = Vector2(sz); tn.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tn.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; vp.add_child(tn)
+		var ov := Control.new(); ov.size = Vector2(sz)
+		ov.draw.connect(func():
+			if sc["cutaway"]: ov.draw_rect(Rect2(Vector2.ZERO, Vector2(sz)), Color(0.08, 0.08, 0.09, 0.72), true)
+			if sc["fx1"] >= 0 and sc["fx1"] < fx_items.size(): _apply_single_fx(ov, Vector2(sz), fx_items[sc["fx1"]])
+			if sc["fx2"] >= 0 and sc["fx2"] < fx_items.size(): _apply_single_fx(ov, Vector2(sz), fx_items[sc["fx2"]])
+			if sc["emoji"] >= 0 and sc["emoji"] < emoji_items.size(): _apply_single_fx(ov, Vector2(sz), emoji_items[sc["emoji"]])
+			var t_str: String = sc["text"]
+			if t_str != "":
+				var sf := maxf(0.5, float(sz.y) / 480.0); var bh := 46.0 * sf; var px := 16.0 * sf
+				ov.draw_rect(Rect2(Vector2(px, sz.y - bh - px), Vector2(sz.x - px * 2.0, bh)), Color(0.05, 0.05, 0.06, 0.82), true)
+				ov.draw_string(ThemeDB.fallback_font, Vector2(px + 12.0 * sf, sz.y - px - bh * 0.32), t_str, HORIZONTAL_ALIGNMENT_LEFT, int(sz.x - (px + 12.0 * sf) * 2.0), maxi(14, int(19 * sf)), Color(0.96, 0.94, 0.88))
+		)
+		vp.add_child(ov)
+		var f_num := 1
+		for k in range(imgs.size()):
+			tn.texture = ImageTexture.create_from_image(imgs[k])
+			for h in range(int(holds[k])):
+				var j: float = sc["jitter"]
+				tn.position = Vector2(randf_range(-j, j), randf_range(-j, j))
+				ov.queue_redraw(); await get_tree().process_frame; await RenderingServer.frame_post_draw
+				var oimg := vp.get_texture().get_image(); oimg.convert(Image.FORMAT_RGB8)
+				oimg.save_png("%s/f_%03d.png" % [sc_dir, f_num]); f_num += 1
+		vp.queue_free()
+		var clip_mp4 := "%s/clip_%03d.mp4" % [real_path, s_idx + 1]
+		var vf_scale := "scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:color=black" % [target_w, target_h, target_w, target_h]
+		OS.execute(ffmpeg_bin, ["-y", "-stream_loop", "-1", "-framerate", str(sc["fps"]), "-i", sc_real + "/f_%03d.png", "-t", str(sc["duration"]), "-vf", vf_scale, "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", clip_mp4], out_log, true)
+		concat_lines.append("file '%s'" % clip_mp4)
+	var list_file := FileAccess.open(dir_path + "/list.txt", FileAccess.WRITE)
+	list_file.store_string("
+".join(concat_lines))
+	list_file.close()
+	var final_mp4 := ProjectSettings.globalize_path("user://exports/Narrative_Kineograph_Film.mp4")
+	var merge_args := ["-y", "-f", "concat", "-safe", "0", "-i", real_path + "/list.txt"]
+	if loaded_audio_path != "" and FileAccess.file_exists(loaded_audio_path):
+		merge_args.append_array(["-i", loaded_audio_path, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", final_mp4])
+	else:
+		merge_args.append_array(["-c", "copy", final_mp4])
+	var err := OS.execute(ffmpeg_bin, merge_args, out_log, true)
+	if err == 0:
+		status_label.text = "Статус: Фильм готов (%d сцен) -> %s" % [storyboard_reel.size(), final_mp4]
+		OS.shell_open(ProjectSettings.globalize_path("user://exports"))
+	else:
+		status_label.text = "Статус: Ошибка склейки (%d): %s" % [err, str(out_log)]
