@@ -821,7 +821,8 @@ func _render_sequence_to_disk(dir_path: String) -> int:
 			var j := jitter_spin.value
 			tex_node.position = Vector2(randf_range(-j, j), randf_range(-j, j))
 			ov_node.queue_redraw()
-			RenderingServer.force_draw(false)
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
 			var out_img := vp.get_texture().get_image()
 			out_img.save_png("%s/kineograph_frame_%03d.png" % [dir_path, out_num])
 			out_num += 1
@@ -830,7 +831,7 @@ func _render_sequence_to_disk(dir_path: String) -> int:
 
 func _export_frames() -> void:
 	var dir_path := "user://exports"
-	var count := _render_sequence_to_disk(dir_path)
+	var count := await _render_sequence_to_disk(dir_path)
 	if count == 0: return
 	var real_path := ProjectSettings.globalize_path(dir_path)
 	status_label.text = "Статус: Сохранено %d кадров PNG в %s" % [count, real_path]
@@ -846,7 +847,7 @@ func _export_video_and_gif() -> void:
 		while fn != "":
 			if fn.begins_with("kineograph_frame_") and fn.ends_with(".png"): dir.remove(fn)
 			fn = dir.get_next()
-	var count := _render_sequence_to_disk(dir_path)
+	var count := await _render_sequence_to_disk(dir_path)
 	if count == 0: return
 	var ffmpeg_bin := "/opt/homebrew/bin/ffmpeg"
 	if not FileAccess.file_exists(ffmpeg_bin):
