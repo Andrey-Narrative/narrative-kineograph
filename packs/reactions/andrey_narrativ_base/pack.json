@@ -1,13 +1,129 @@
 {
-  "pack_id": "andrey_narrativ_base",
-  "pack_name": "Базовые перебивки и реакции (Andrey Narrativ)",
-  "author": "Andrey Narrativ",
-  "license": "MIT",
+  "pack_name": "Andrey Narrativ Base & Emotions",
   "reactions": [
-    { "id": "none", "title": "Без наложения (чистый кадр)", "type": "none" },
-    { "id": "rain", "title": "Косой дождь (штрихи)", "type": "procedural_rain" },
-    { "id": "snow", "title": "Снег / пыль киноплёнки", "type": "procedural_snow" },
-    { "id": "question", "title": "Акцентный знак: ?", "type": "procedural_sign", "symbol": "?" },
-    { "id": "exclaim", "title": "Акцентный знак: !?", "type": "procedural_sign", "symbol": "!?" }
+    {
+      "title": "— Без эффекта —",
+      "type": "none",
+      "group": "fx"
+    },
+    {
+      "title": "🌧️ Ливень / Дождь",
+      "type": "procedural_rain",
+      "group": "fx"
+    },
+    {
+      "title": "❄️ Снегопад / Метель",
+      "type": "procedural_snow",
+      "group": "fx"
+    },
+    {
+      "title": "🔥 Искры и пепел",
+      "type": "procedural_ash",
+      "group": "fx"
+    },
+    {
+      "title": "🎞️ Кинопленка (зерно)",
+      "type": "procedural_grain",
+      "group": "fx"
+    },
+    {
+      "title": "🌑 Виньетка (театр)",
+      "type": "procedural_vignette",
+      "group": "fx"
+    },
+    {
+      "title": "💥 Линии напряжения",
+      "type": "procedural_speedlines",
+      "group": "fx"
+    },
+    {
+      "title": "— Без смайла —",
+      "type": "none",
+      "group": "emoji"
+    },
+    {
+      "title": "🙈 Не вижу (🙈)",
+      "type": "procedural_sign",
+      "symbol": "🙈",
+      "group": "emoji"
+    },
+    {
+      "title": "🙉 Не слышу (🙉)",
+      "type": "procedural_sign",
+      "symbol": "🙉",
+      "group": "emoji"
+    },
+    {
+      "title": "🙊 Не скажу (🙊)",
+      "type": "procedural_sign",
+      "symbol": "🙊",
+      "group": "emoji"
+    },
+    {
+      "title": "❗ Тревога / Акцент (!)",
+      "type": "procedural_sign",
+      "symbol": "❗",
+      "group": "emoji"
+    },
+    {
+      "title": "❓ Сомнение / Вопрос (?)",
+      "type": "procedural_sign",
+      "symbol": "❓",
+      "group": "emoji"
+    },
+    {
+      "title": "💡 Озарение / Идея (💡)",
+      "type": "procedural_sign",
+      "symbol": "💡",
+      "group": "emoji"
+    },
+    {
+      "title": "⚡ Шок / Разряд (⚡)",
+      "type": "procedural_sign",
+      "symbol": "⚡",
+      "group": "emoji"
+    },
+    {
+      "title": "💔 Драма / Боль (💔)",
+      "type": "procedural_sign",
+      "symbol": "💔",
+      "group": "emoji"
+    },
+    {
+      "title": "🔥 Страсть / Огонь (🔥)",
+      "type": "procedural_sign",
+      "symbol": "🔥",
+      "group": "emoji"
+    },
+    {
+      "title": "👁️ Наблюдение (👁️)",
+      "type": "procedural_sign",
+      "symbol": "👁️",
+      "group": "emoji"
+    },
+    {
+      "title": "⏳ Время / Ожидание (⏳)",
+      "type": "procedural_sign",
+      "symbol": "⏳",
+      "group": "emoji"
+    },
+    {
+      "title": "🎭 Маски / Театр (🎭)",
+      "type": "procedural_sign",
+      "symbol": "🎭",
+      "group": "emoji"
+    },
+    {
+      "title": "🕊️ Надежда / Мир (🕊️)",
+      "type": "procedural_sign",
+      "symbol": "🕊️",
+      "group": "emoji"
+    },
+    {
+      "title": "💀 Рок / Финал (💀)",
+      "type": "procedural_sign",
+      "symbol": "💀",
+      "group": "emoji"
+    }
   ]
 }

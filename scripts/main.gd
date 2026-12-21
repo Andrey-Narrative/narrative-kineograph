@@ -31,7 +31,7 @@ var timeline_hdr_lbl: Label
 
 var I18N := {
 	"ru": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.5) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.6) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
 		"scene_def": "человек в пальто идёт против ветра, выразительное движение",
 		"copy": "📋 Промпт",
 		"load": "📂 Сетка",
@@ -47,11 +47,11 @@ var I18N := {
 		"left_hdr": "ИСХОДНЫЙ ЛИСТ СЕТКИ (РАЗМЕТКА КАДРОВ)",
 		"right_hdr": "ЖИВОЙ КИНЕОГРАФ (ПРЕДПРОСМОТР АНИМАЦИИ)",
 		"tl_hdr": "МОНТАЖ: ЛКМ выбор • ПКМ/[X] вкл/выкл • </> порядок • [H] пауза 1x-4x • [←/→] кадр • [Shift+Стрелки] сдвиг",
-		"status_ready": "Статус: Готово (MVP 0.5). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
+		"status_ready": "Статус: Готово (MVP 0.6). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
 		"status_copied": "Статус: Промпт скопирован в буфер обмена!"
 	},
 	"en": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.5) • Digital Kineograph — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.6) • Digital Kineograph — Andrey Narrativ",
 		"scene_def": "a man in a coat walking against the wind, expressive motion",
 		"copy": "📋 Prompt",
 		"load": "📂 Load Sheet",
@@ -67,11 +67,11 @@ var I18N := {
 		"left_hdr": "SOURCE SPRITE SHEET (FRAME GRID)",
 		"right_hdr": "LIVE KINEOGRAPH (ANIMATION PREVIEW)",
 		"tl_hdr": "SEQUENCER: LMB select • RMB/[X] toggle • </> order • [H] hold 1x-4x • [←/→] step • [Shift+Arrows] nudge",
-		"status_ready": "Status: Ready (MVP 0.5). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
+		"status_ready": "Status: Ready (MVP 0.6). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
 		"status_copied": "Status: Prompt copied to clipboard!"
 	},
 	"es": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.5) • Cineógrafo Digital — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.6) • Cineógrafo Digital — Andrey Narrativ",
 		"scene_def": "un hombre con abrigo caminando contra el viento, movimiento expresivo",
 		"copy": "📋 Prompt",
 		"load": "📂 Cargar",
@@ -87,7 +87,7 @@ var I18N := {
 		"left_hdr": "HOJA ORIGINAL (CUADRÍCULA DE FOTOGRAMAS)",
 		"right_hdr": "CINEÓGRAFO EN VIVO (VISTA PREVIA)",
 		"tl_hdr": "SECUENCIADOR: Clic elegir • Der/[X] activar • </> orden • [H] pausa • [←/→] paso • [Shift+Flechas] mover",
-		"status_ready": "Estado: Listo (MVP 0.5). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
+		"status_ready": "Estado: Listo (MVP 0.6). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
 		"status_copied": "Estado: ¡Prompt copiado al portapapeles!"
 	}
 }
@@ -108,7 +108,11 @@ var onion_check: CheckBox
 var offset_x_spin: SpinBox
 var offset_y_spin: SpinBox
 
-var reaction_option: OptionButton
+var fx1_option: OptionButton
+var fx2_option: OptionButton
+var emoji_option: OptionButton
+var fx_items: Array = []
+var emoji_items: Array = []
 var cutaway_input: LineEdit
 var cutaway_mode_check: CheckBox
 var source_rect: TextureRect
@@ -302,11 +306,22 @@ func _build_ui() -> void:
 	r_hbox.add_theme_constant_override("separation", 8)
 	card3.add_child(r_hbox)
 
-	reaction_option = OptionButton.new()
-	reaction_option.custom_minimum_size = Vector2(210, 32)
+	fx_items.clear(); emoji_items.clear()
 	for r in reactions_list:
-		reaction_option.add_item(r.get("title", "Reaction"))
-	r_hbox.add_child(reaction_option)
+		if r.get("group", "fx") == "emoji": emoji_items.append(r)
+		else: fx_items.append(r)
+	fx1_option = OptionButton.new()
+	fx1_option.custom_minimum_size = Vector2(165, 32)
+	for r in fx_items: fx1_option.add_item(r.get("title", "FX"))
+	r_hbox.add_child(fx1_option)
+	fx2_option = OptionButton.new()
+	fx2_option.custom_minimum_size = Vector2(165, 32)
+	for r in fx_items: fx2_option.add_item(r.get("title", "FX"))
+	r_hbox.add_child(fx2_option)
+	emoji_option = OptionButton.new()
+	emoji_option.custom_minimum_size = Vector2(165, 32)
+	for r in emoji_items: emoji_option.add_item(r.get("title", "Emoji"))
+	r_hbox.add_child(emoji_option)
 
 	cutaway_input = LineEdit.new()
 	cutaway_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -762,29 +777,65 @@ func _process(delta: float) -> void:
 func _draw_overlay() -> void:
 	_draw_overlay_on_canvas(overlay_control, overlay_control.size)
 
-func _draw_overlay_on_canvas(canvas: CanvasItem, sz: Vector2) -> void:
-	var r_idx := reaction_option.selected
-	var r_type: String = reactions_list[r_idx].get("type", "none") if (r_idx >= 0 and r_idx < reactions_list.size()) else "none"
-	var r_sym: String = reactions_list[r_idx].get("symbol", "") if (r_idx >= 0 and r_idx < reactions_list.size()) else ""
-	if cutaway_mode_check.button_pressed:
-		canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.08, 0.08, 0.09, 0.72), true)
+func _apply_single_fx(canvas: CanvasItem, sz: Vector2, r_dict: Dictionary) -> void:
+	var r_type: String = r_dict.get("type", "none")
+	var r_sym: String = r_dict.get("symbol", "")
 	var scale_f := maxf(0.5, sz.y / 480.0)
 	if r_type == "procedural_rain":
-		for i in range(65):
+		for i in range(75):
 			var p1 := Vector2(randf() * sz.x, randf() * sz.y)
-			canvas.draw_line(p1, p1 + Vector2(-12, 34) * scale_f, Color(0.85, 0.9, 1.0, 0.35), 1.5 * scale_f)
+			var p2 := p1 + Vector2(-14, 38) * scale_f
+			canvas.draw_line(p1 + Vector2(1.5, 0), p2 + Vector2(1.5, 0), Color(0.12, 0.16, 0.24, 0.45), 1.8 * scale_f)
+			canvas.draw_line(p1, p2, Color(0.75, 0.88, 1.0, 0.65), 1.5 * scale_f)
 	elif r_type == "procedural_snow":
-		for i in range(80):
-			canvas.draw_circle(Vector2(randf() * sz.x, randf() * sz.y), randf_range(1.5, 3.5) * scale_f, Color(1, 1, 1, 0.6))
+		for i in range(85):
+			var c := Vector2(randf() * sz.x, randf() * sz.y)
+			var rad := randf_range(2.0, 4.2) * scale_f
+			canvas.draw_circle(c, rad + 1.0, Color(0.15, 0.18, 0.22, 0.35))
+			canvas.draw_circle(c, rad, Color(1, 1, 1, 0.85))
+	elif r_type == "procedural_ash":
+		for i in range(55):
+			var c := Vector2(randf() * sz.x, randf() * sz.y)
+			canvas.draw_circle(c, randf_range(1.5, 3.5) * scale_f, Color(0.98, 0.42, 0.12, 0.75))
+	elif r_type == "procedural_grain":
+		for i in range(110):
+			var c := Vector2(randf() * sz.x, randf() * sz.y)
+			canvas.draw_rect(Rect2(c, Vector2(2, 2) * scale_f), Color(0.1, 0.1, 0.1, 0.22), true)
+		for j in range(3):
+			var lx := randf() * sz.x
+			canvas.draw_line(Vector2(lx, 0), Vector2(lx + randf_range(-4, 4), sz.y), Color(0.15, 0.15, 0.15, 0.22), 1.0)
+	elif r_type == "procedural_vignette":
+		var b := 26.0 * scale_f
+		canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(sz.x, b)), Color(0.03, 0.03, 0.04, 0.55), true)
+		canvas.draw_rect(Rect2(Vector2(0, sz.y - b), Vector2(sz.x, b)), Color(0.03, 0.03, 0.04, 0.55), true)
+		canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(b, sz.y)), Color(0.03, 0.03, 0.04, 0.55), true)
+		canvas.draw_rect(Rect2(Vector2(sz.x - b, 0), Vector2(b, sz.y)), Color(0.03, 0.03, 0.04, 0.55), true)
+	elif r_type == "procedural_speedlines":
+		var center := sz * 0.5
+		for i in range(36):
+			var ang := (float(i) / 36.0) * TAU + randf_range(-0.03, 0.03)
+			var dir := Vector2(cos(ang), sin(ang))
+			canvas.draw_line(center + dir * (sz.length() * 0.34), center + dir * (sz.length() * 0.6), Color(0.1, 0.1, 0.12, 0.45), 2.0 * scale_f)
 	elif r_type == "procedural_sign" and r_sym != "":
-		var f_sz := int(84 * scale_f)
-		canvas.draw_string(ThemeDB.fallback_font, Vector2(sz.x * 0.5 - f_sz * 0.3, sz.y * 0.48), r_sym, HORIZONTAL_ALIGNMENT_CENTER, -1, f_sz, Color(0.95, 0.35, 0.25, 0.9))
+		var f_sz := int(76 * scale_f)
+		canvas.draw_string(ThemeDB.fallback_font, Vector2(sz.x - f_sz * 1.4, f_sz * 1.25), r_sym, HORIZONTAL_ALIGNMENT_CENTER, -1, f_sz, Color(1, 1, 1, 0.95))
+
+func _draw_overlay_on_canvas(canvas: CanvasItem, sz: Vector2) -> void:
+	if cutaway_mode_check.button_pressed:
+		canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.08, 0.08, 0.09, 0.72), true)
+	if fx1_option.selected >= 0 and fx1_option.selected < fx_items.size():
+		_apply_single_fx(canvas, sz, fx_items[fx1_option.selected])
+	if fx2_option.selected >= 0 and fx2_option.selected < fx_items.size():
+		_apply_single_fx(canvas, sz, fx_items[fx2_option.selected])
+	if emoji_option.selected >= 0 and emoji_option.selected < emoji_items.size():
+		_apply_single_fx(canvas, sz, emoji_items[emoji_option.selected])
+	var scale_f := maxf(0.5, sz.y / 480.0)
 	var txt := cutaway_input.text.strip_edges()
 	if txt != "":
 		var bar_h := 46.0 * scale_f
 		var pad_x := 16.0 * scale_f
 		var font_px := maxi(14, int(19 * scale_f))
-		canvas.draw_rect(Rect2(Vector2(pad_x, sz.y - bar_h - pad_x), Vector2(sz.x - pad_x * 2.0, bar_h)), Color(0.05, 0.05, 0.06, 0.78), true)
+		canvas.draw_rect(Rect2(Vector2(pad_x, sz.y - bar_h - pad_x), Vector2(sz.x - pad_x * 2.0, bar_h)), Color(0.05, 0.05, 0.06, 0.82), true)
 		canvas.draw_string(ThemeDB.fallback_font, Vector2(pad_x + 12.0 * scale_f, sz.y - pad_x - bar_h * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, int(sz.x - (pad_x + 12.0 * scale_f) * 2.0), font_px, Color(0.96, 0.94, 0.88))
 
 func _render_sequence_to_disk(dir_path: String) -> int:
@@ -801,6 +852,7 @@ func _render_sequence_to_disk(dir_path: String) -> int:
 	var sz := Vector2i(base_img.get_width(), base_img.get_height())
 	var vp := SubViewport.new()
 	vp.size = sz
+	vp.transparent_bg = false
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
 	var tex_node := TextureRect.new()
@@ -824,6 +876,7 @@ func _render_sequence_to_disk(dir_path: String) -> int:
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var out_img := vp.get_texture().get_image()
+			out_img.convert(Image.FORMAT_RGB8)
 			out_img.save_png("%s/kineograph_frame_%03d.png" % [dir_path, out_num])
 			out_num += 1
 	vp.queue_free()
@@ -868,4 +921,4 @@ func _export_video_and_gif() -> void:
 		status_label.text = "Статус: Рендер MP4 и GIF завершен (%d FPS) -> %s" % [int(fps_spin.value), real_path]
 		OS.shell_open(real_path)
 	else:
-		status_label.text = "Статус: Ошибка ffmpeg (код %d)." % err1
+		status_label.text = "Статус: Ошибка ffmpeg (%d): %s" % [err1, str(out_log)]
