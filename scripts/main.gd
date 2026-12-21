@@ -163,6 +163,7 @@ func _load_packs() -> void:
 			folder = dir.get_next()
 
 func _build_ui() -> void:
+	get_window().size = Vector2i(1360, 860)
 	var bg := ColorRect.new()
 	bg.color = Color(0.07, 0.07, 0.08)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -200,12 +201,12 @@ func _build_ui() -> void:
 
 	scene_input = LineEdit.new()
 	scene_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scene_input.custom_minimum_size = Vector2(260, 32)
+	scene_input.custom_minimum_size = Vector2(180, 32)
 	scene_input.text_changed.connect(func(_t): _update_prompt())
 	p_hbox.add_child(scene_input)
 
 	style_option = OptionButton.new()
-	style_option.custom_minimum_size = Vector2(220, 32)
+	style_option.custom_minimum_size = Vector2(185, 32)
 	for s in styles_list:
 		style_option.add_item(s.get("title", "Style"))
 	style_option.item_selected.connect(func(_i): _update_prompt())
@@ -326,21 +327,21 @@ func _build_ui() -> void:
 		if r.get("group", "fx") == "emoji": emoji_items.append(r)
 		else: fx_items.append(r)
 	fx1_option = OptionButton.new()
-	fx1_option.custom_minimum_size = Vector2(165, 32)
+	fx1_option.custom_minimum_size = Vector2(135, 32)
 	for r in fx_items: fx1_option.add_item(r.get("title", "FX"))
 	r_hbox.add_child(fx1_option)
 	fx2_option = OptionButton.new()
-	fx2_option.custom_minimum_size = Vector2(165, 32)
+	fx2_option.custom_minimum_size = Vector2(135, 32)
 	for r in fx_items: fx2_option.add_item(r.get("title", "FX"))
 	r_hbox.add_child(fx2_option)
 	emoji_option = OptionButton.new()
-	emoji_option.custom_minimum_size = Vector2(165, 32)
+	emoji_option.custom_minimum_size = Vector2(135, 32)
 	for r in emoji_items: emoji_option.add_item(r.get("title", "Emoji"))
 	r_hbox.add_child(emoji_option)
 
 	cutaway_input = LineEdit.new()
 	cutaway_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cutaway_input.custom_minimum_size = Vector2(300, 32)
+	cutaway_input.custom_minimum_size = Vector2(180, 32)
 	r_hbox.add_child(cutaway_input)
 
 	cutaway_mode_check = CheckBox.new()
