@@ -31,7 +31,7 @@ var timeline_hdr_lbl: Label
 
 var I18N := {
 	"ru": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.7) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.9) • Цифровой кинеограф — Андрей Нарратив (Andrey Narrativ)",
 		"scene_def": "человек в пальто идёт против ветра, выразительное движение",
 		"copy": "📋 Промпт",
 		"load": "📂 Сетка",
@@ -47,11 +47,11 @@ var I18N := {
 		"left_hdr": "ИСХОДНЫЙ ЛИСТ СЕТКИ (РАЗМЕТКА КАДРОВ)",
 		"right_hdr": "ЖИВОЙ КИНЕОГРАФ (ПРЕДПРОСМОТР АНИМАЦИИ)",
 		"tl_hdr": "МОНТАЖ: ЛКМ выбор • ПКМ/[X] вкл/выкл • </> порядок • [H] пауза 1x-4x • [←/→] кадр • [Shift+Стрелки] сдвиг",
-		"status_ready": "Статус: Готово (MVP 0.7). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
+		"status_ready": "Статус: Готово (MVP 0.9). Поддержка 1-60 FPS, форматов 9:16 / 16:9 и рендера MP4/GIF.",
 		"status_copied": "Статус: Промпт скопирован в буфер обмена!"
 	},
 	"en": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.7) • Digital Kineograph — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.9) • Digital Kineograph — Andrey Narrativ",
 		"scene_def": "a man in a coat walking against the wind, expressive motion",
 		"copy": "📋 Prompt",
 		"load": "📂 Load Sheet",
@@ -67,11 +67,11 @@ var I18N := {
 		"left_hdr": "SOURCE SPRITE SHEET (FRAME GRID)",
 		"right_hdr": "LIVE KINEOGRAPH (ANIMATION PREVIEW)",
 		"tl_hdr": "SEQUENCER: LMB select • RMB/[X] toggle • </> order • [H] hold 1x-4x • [←/→] step • [Shift+Arrows] nudge",
-		"status_ready": "Status: Ready (MVP 0.7). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
+		"status_ready": "Status: Ready (MVP 0.9). Supports 1-60 FPS, 9:16 / 16:9 ratios and MP4/GIF export.",
 		"status_copied": "Status: Prompt copied to clipboard!"
 	},
 	"es": {
-		"title": "NARRATIVE KINEOGRAPH (MVP 0.7) • Cineógrafo Digital — Andrey Narrativ",
+		"title": "NARRATIVE KINEOGRAPH (MVP 0.9) • Cineógrafo Digital — Andrey Narrativ",
 		"scene_def": "un hombre con abrigo caminando contra el viento, movimiento expresivo",
 		"copy": "📋 Prompt",
 		"load": "📂 Cargar",
@@ -87,7 +87,7 @@ var I18N := {
 		"left_hdr": "HOJA ORIGINAL (CUADRÍCULA DE FOTOGRAMAS)",
 		"right_hdr": "CINEÓGRAFO EN VIVO (VISTA PREVIA)",
 		"tl_hdr": "SECUENCIADOR: Clic elegir • Der/[X] activar • </> orden • [H] pausa • [←/→] paso • [Shift+Flechas] mover",
-		"status_ready": "Estado: Listo (MVP 0.7). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
+		"status_ready": "Estado: Listo (MVP 0.9). Soporta 1-60 FPS, formatos 9:16 / 16:9 y exportación MP4/GIF.",
 		"status_copied": "Estado: ¡Prompt copiado al portapapeles!"
 	}
 }
@@ -128,6 +128,8 @@ var build_film_btn: Button
 var storyboard_reel: Array[Dictionary] = []
 var status_label: Label
 var file_dialog: FileDialog
+var multi_file_dialog: FileDialog
+var multi_btn_ref: Button
 var audio_dialog: FileDialog
 var audio_player: AudioStreamPlayer
 var loaded_audio_path: String = ""
@@ -164,6 +166,7 @@ func _load_packs() -> void:
 
 func _build_ui() -> void:
 	get_window().size = Vector2i(1360, 860)
+	get_window().files_dropped.connect(_on_os_files_dropped)
 	var bg := ColorRect.new()
 	bg.color = Color(0.07, 0.07, 0.08)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -257,14 +260,19 @@ func _build_ui() -> void:
 	c_flow.add_theme_constant_override("v_separation", 5)
 	card2.add_child(c_flow)
 
-	load_btn_ref = _make_btn("📂 Сетка", Color(0.22, 0.48, 0.78), 115)
+	load_btn_ref = _make_btn("📂 Сетка", Color(0.22, 0.48, 0.78), 95)
 	load_btn_ref.pressed.connect(func(): file_dialog.popup_centered(Vector2i(800, 520)))
 	c_flow.add_child(load_btn_ref)
+
+	multi_btn_ref = _make_btn("🖼️ Кадры", Color(0.25, 0.42, 0.68), 95)
+	multi_btn_ref.pressed.connect(func(): multi_file_dialog.popup_centered(Vector2i(800, 520)))
+	c_flow.add_child(multi_btn_ref)
 
 	cols_spin = _make_spin(c_flow, "Cols:", 3, 1, 10, 1, true)
 	rows_spin = _make_spin(c_flow, "Rows:", 3, 1, 10, 1, true)
 	crop_spin = _make_spin(c_flow, "Crop%:", 3, 0, 25, 1, true)
-	fps_spin = _make_spin(c_flow, "FPS:", 10, 1, 60, 1, false)
+	fps_spin = _make_spin(c_flow, "FPS:", 10, 0.1, 60, 0.25, false)
+	fps_spin.custom_minimum_size = Vector2(72, 30)
 	jitter_spin = _make_spin(c_flow, "Jitter:", 1, 0, 12, 1, false)
 
 	loop_mode_option = OptionButton.new()
@@ -432,6 +440,13 @@ func _build_ui() -> void:
 	file_dialog.file_selected.connect(_on_image_selected)
 	add_child(file_dialog)
 
+	multi_file_dialog = FileDialog.new()
+	multi_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILES
+	multi_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	multi_file_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp ; Images"])
+	multi_file_dialog.files_selected.connect(_on_multi_images_selected)
+	add_child(multi_file_dialog)
+
 	audio_dialog = FileDialog.new()
 	audio_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	audio_dialog.access = FileDialog.ACCESS_FILESYSTEM
@@ -595,7 +610,7 @@ func _update_prompt() -> void:
 	if ratio_option.selected == 1: r_txt = "vertical 9:16 portrait panels for mobile shorts (--ar 9:16)"
 	elif ratio_option.selected == 2: r_txt = "widescreen 16:9 cinematic panels (--ar 16:9)"
 	elif ratio_option.selected == 3: r_txt = "vertical 3:4 book-page panels (--ar 3:4)"
-	prompt_box.text = "Sequential animation storyboard sprite sheet, %s with %s, showing continuous motion left-to-right: %s. %s. Consistent character across all panels, no text, clean thin borders." % [g_txt, r_txt, scene_input.text.strip_edges(), suffix]
+	prompt_box.text = "Animation keyframe storyboard grid, %s, %s. Fixed camera angle, identical character face and clothes in every panel, subtle step-by-step motion: %s. %s. Clean panel dividers, no text, no speech bubbles." % [g_txt, r_txt, scene_input.text.strip_edges(), suffix]
 
 func _generate_demo_sheet() -> void:
 	var c_cnt := int(cols_spin.value)
@@ -627,6 +642,43 @@ func _generate_demo_sheet() -> void:
 				img.set_pixel(cx + dx, cy - 4 + int(dx * 0.2), Color(0.15, 0.35, 0.65))
 	loaded_image = img
 	_slice_sheet()
+
+func _on_multi_images_selected(paths: PackedStringArray) -> void:
+	if paths.is_empty(): return
+	var sorted_paths := Array(paths)
+	sorted_paths.sort()
+	var raw_imgs: Array = []
+	var max_w := 64; var max_h := 64
+	for p_str in sorted_paths:
+		var im := Image.load_from_file(p_str)
+		if im and not im.is_empty():
+			im.convert(Image.FORMAT_RGBA8)
+			raw_imgs.append(im)
+			max_w = maxi(max_w, im.get_width())
+			max_h = maxi(max_h, im.get_height())
+	if raw_imgs.is_empty(): return
+	sliced_textures.clear(); sliced_images.clear(); sequence.clear()
+	var base_center := Vector2.ZERO; var has_base := false
+	var sheet_preview := Image.create(max_w * raw_imgs.size(), max_h, false, Image.FORMAT_RGBA8)
+	for i in range(raw_imgs.size()):
+		var cell: Image = raw_imgs[i]
+		if cell.get_width() != max_w or cell.get_height() != max_h:
+			cell.resize(max_w, max_h, Image.INTERPOLATE_LANCZOS)
+		sheet_preview.blit_rect(cell, Rect2i(0, 0, max_w, max_h), Vector2i(i * max_w, 0))
+		if align_check.button_pressed:
+			var center := _compute_center_of_mass(cell)
+			if not has_base: base_center = center; has_base = true
+			else:
+				var shift := (base_center - center).clamp(Vector2(-max_w * 0.15, -max_h * 0.15), Vector2(max_w * 0.15, max_h * 0.15))
+				cell = _shift_image(cell, Vector2i(int(shift.x), int(shift.y)))
+		var idx := sliced_images.size()
+		sliced_images.append(cell); sliced_textures.append(ImageTexture.create_from_image(cell))
+		sequence.append({"tex_idx": idx, "enabled": true, "hold": 1, "offset": Vector2.ZERO})
+	loaded_image = sheet_preview
+	source_rect.texture = ImageTexture.create_from_image(sheet_preview)
+	current_seq_pos = 0; selected_seq_pos = 0; play_direction = 1; current_hold_tick = 0
+	_rebuild_timeline(); _sync_offset_spins(); _refresh_preview_display()
+	status_label.text = "Статус: Загружено %d отдельных кадров (%dx%d px)" % [raw_imgs.size(), max_w, max_h]
 
 func _on_image_selected(path: String) -> void:
 	var img := Image.load_from_file(path)
@@ -705,6 +757,7 @@ func _rebuild_timeline() -> void:
 					sequence[i]["enabled"] = not sequence[i]["enabled"]
 					_rebuild_timeline(); _refresh_preview_display()
 		)
+		_attach_dnd(thumb_btn, "frame", i)
 		vb.add_child(thumb_btn)
 		var ctrl_row := HBoxContainer.new(); ctrl_row.add_theme_constant_override("separation", 2); vb.add_child(ctrl_row)
 		var left_b := Button.new(); left_b.text = "<"; left_b.custom_minimum_size = Vector2(18, 20); left_b.disabled = (i == 0)
@@ -784,7 +837,7 @@ func _process(delta: float) -> void:
 	if not is_playing or sequence.is_empty(): return
 	var enabled := _get_enabled_indices()
 	if enabled.is_empty(): return
-	var step: float = 1.0 / max(1.0, fps_spin.value)
+	var step: float = 1.0 / maxf(0.05, fps_spin.value)
 	anim_accumulator += delta
 	if anim_accumulator >= step:
 		anim_accumulator = fmod(anim_accumulator, step)
@@ -936,7 +989,7 @@ func _export_video_and_gif() -> void:
 	var ffmpeg_bin := "/opt/homebrew/bin/ffmpeg"
 	if not FileAccess.file_exists(ffmpeg_bin):
 		ffmpeg_bin = "/usr/local/bin/ffmpeg" if FileAccess.file_exists("/usr/local/bin/ffmpeg") else "ffmpeg"
-	var fps_str := str(int(fps_spin.value))
+	var fps_str := str(fps_spin.value)
 	var in_pat := real_path + "/kineograph_frame_%03d.png"
 	var out_mp4 := real_path + "/kineograph_out.mp4"
 	var out_gif := real_path + "/kineograph_out.gif"
@@ -1003,7 +1056,7 @@ func _rebuild_reel_ui() -> void:
 		sb.set_border_width_all(1); sb.set_corner_radius_all(4); sb.set_content_margin_all(4)
 		pc.add_theme_stylebox_override("panel", sb); reel_hbox.add_child(pc)
 		var hb := HBoxContainer.new(); hb.add_theme_constant_override("separation", 5); pc.add_child(hb)
-		var tr := TextureRect.new(); tr.texture = sc["thumb"]; tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		var tr := TextureRect.new(); _attach_dnd(tr, "scene", i); tr.texture = sc["thumb"]; tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; tr.custom_minimum_size = Vector2(46, 46); hb.add_child(tr)
 		var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 2); hb.add_child(vb)
 		var lbl := Label.new(); lbl.text = "#%d • %dс • %s" % [i + 1, sc["duration"], sc["title"]]
@@ -1096,3 +1149,40 @@ func _export_full_film() -> void:
 		OS.shell_open(ProjectSettings.globalize_path("user://exports"))
 	else:
 		status_label.text = "Статус: Ошибка склейки (%d): %s" % [err, str(out_log)]
+
+func _attach_dnd(ctrl: Control, kind: String, idx: int) -> void:
+	ctrl.set_drag_forwarding(
+		func(_pos: Vector2):
+			var prev := Label.new()
+			prev.text = " ↔ #%d " % (idx + 1)
+			set_drag_preview(prev)
+			return {"kind": kind, "idx": idx},
+		func(_pos: Vector2, data):
+			return typeof(data) == TYPE_DICTIONARY and data.get("kind") == kind and data.get("idx") != idx,
+		func(_pos: Vector2, data):
+			var from_i: int = data["idx"]
+			if kind == "frame":
+				var item = sequence[from_i]
+				sequence.remove_at(from_i)
+				sequence.insert(idx, item)
+				selected_seq_pos = idx; current_seq_pos = idx
+				_rebuild_timeline(); _refresh_preview_display()
+			elif kind == "scene":
+				var sc = storyboard_reel[from_i]
+				storyboard_reel.remove_at(from_i)
+				storyboard_reel.insert(idx, sc)
+				_rebuild_reel_ui()
+	)
+
+func _on_os_files_dropped(files: PackedStringArray) -> void:
+	var img_paths := PackedStringArray()
+	for f in files:
+		var ext := f.get_extension().to_lower()
+		if ext in ["mp3", "ogg", "wav"]:
+			_on_audio_selected(f)
+		elif ext in ["png", "jpg", "jpeg", "webp"]:
+			img_paths.append(f)
+	if img_paths.size() == 1:
+		_on_image_selected(img_paths[0])
+	elif img_paths.size() > 1:
+		_on_multi_images_selected(img_paths)
